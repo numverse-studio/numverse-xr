@@ -1,10 +1,17 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class LoginUI : MonoBehaviour
 {
-    public async void OnClickLogin()
+    // Botón "Ingresar"
+    public void OnClickIngresar()
     {
-        // TODO: llamar AuthService.Login() si luego lo implementas
-        await SceneFlow.I.SwapContent("SCN_Capture");
+        // Llamada asíncrona sin bloquear el hilo de UI
+        _ = SceneFlow.I.SwapContent("SCN_Capture");
+    }
+
+    // (Opcional) Botón "Crear cuenta"
+    public void OnClickCrearCuenta()
+    {
+        // _ = SceneFlow.I.SwapContent("SCN_Register");
     }
 }
