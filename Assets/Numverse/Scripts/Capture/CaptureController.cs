@@ -52,7 +52,11 @@ public class CaptureController : MonoBehaviour
         if (_lastFullFrame) Destroy(_lastFullFrame);
         _lastFullFrame = full;
 
-        var r = CaptureUtil.WorldRectToFrameRect(framingRect, _cam, full.width, full.height);
+        // 👇 Obtener el WCT activo para leer rotación/espejo
+        var wct = HeadsetCameraService.I.GetWCT(); // añade este getter
+
+        var r = CaptureUtil.WorldRectToFrameRect(
+                    framingRect, _cam, full.width, full.height, wct);
 
         if (_lastCrop) Destroy(_lastCrop);
         _lastCrop = CaptureUtil.Crop(full, r);
@@ -60,8 +64,9 @@ public class CaptureController : MonoBehaviour
         GameState.I.capturedTexture = _lastCrop;
         btnEnviarIA.interactable = true;
 
-        Log($"📸 Capturado {full.width}x{full.height} → crop {r.width}x{r.height}");
+        Log($"📸 Capturado {full.width}x{full.height} → crop {r.width}x{r.height} @({r.x},{r.y}) rot:{wct?.videoRotationAngle} mir:{wct?.videoVerticallyMirrored}");
     }
+
 
     void DoSendToAI()
     {

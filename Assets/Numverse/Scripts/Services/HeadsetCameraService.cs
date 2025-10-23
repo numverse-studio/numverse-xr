@@ -57,4 +57,7 @@ public class HeadsetCameraService : MonoBehaviour
         tex.Apply();
         return tex; // el caller debe Destroy() cuando no lo use
     }
+
+    public WebCamTexture GetWCT() => WCT;
+
 }
