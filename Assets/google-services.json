@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "26858083555",
+    "project_id": "numverse-rm",
+    "storage_bucket": "numverse-rm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:26858083555:android:f5059575e9f41498fce1d6",
+        "android_client_info": {
+          "package_name": "com.DefaultCompany.Numverse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHRR0CDK4x23bM9WjxDMS8BRaNyUWOkWg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
