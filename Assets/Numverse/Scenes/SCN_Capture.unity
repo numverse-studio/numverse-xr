@@ -1235,7 +1235,7 @@ MonoBehaviour:
   btnCapturar: {fileID: 273123348}
   btnEnviarIA: {fileID: 351671219}
   debugText: {fileID: 1098321531}
-  baseUrl: https://unadmiring-lera-thunderstruck.ngrok-free.dev
+  baseUrl: https://stirless-postcretaceous-shantel.ngrok-free.dev
   timeoutSeconds: 30
 --- !u!1 &1124977733
 GameObject:
