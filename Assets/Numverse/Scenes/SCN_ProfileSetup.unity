@@ -947,6 +947,7 @@ MonoBehaviour:
   button: {fileID: 216171770}
   selectedFx: {fileID: 0}
   bg: {fileID: 0}
+<<<<<<< HEAD
   selectedColor:
     r: 0.8
     g: 1
@@ -957,6 +958,10 @@ MonoBehaviour:
     g: 1
     b: 1
     a: 1
+=======
+  selectedColor: {r: 0.8, g: 1, b: 0.8, a: 1}
+  normalColor: {r: 1, g: 1, b: 1, a: 1}
+>>>>>>> develop
   controller: {fileID: 0}
 --- !u!1 &301155006
 GameObject:
@@ -1909,6 +1914,7 @@ MonoBehaviour:
   button: {fileID: 1082152850}
   selectedFx: {fileID: 0}
   bg: {fileID: 0}
+<<<<<<< HEAD
   selectedColor:
     r: 0.8
     g: 1
@@ -1919,6 +1925,10 @@ MonoBehaviour:
     g: 1
     b: 1
     a: 1
+=======
+  selectedColor: {r: 0.8, g: 1, b: 0.8, a: 1}
+  normalColor: {r: 1, g: 1, b: 1, a: 1}
+>>>>>>> develop
   controller: {fileID: 0}
 --- !u!1 &1088442482
 GameObject:
@@ -2350,8 +2360,11 @@ MonoBehaviour:
   grade3: {fileID: 1082152853}
   btnContinue: {fileID: 172176593}
   nextSceneName: SCN_Board
+<<<<<<< HEAD
   _selectedAvatar: {fileID: 0}
   _selectedGrade: {fileID: 0}
+=======
+>>>>>>> develop
 --- !u!1 &1295259406
 GameObject:
   m_ObjectHideFlags: 0
@@ -2818,6 +2831,7 @@ MonoBehaviour:
   button: {fileID: 1509293588}
   selectedFx: {fileID: 0}
   bg: {fileID: 0}
+<<<<<<< HEAD
   selectedColor:
     r: 0.8
     g: 1
@@ -2828,6 +2842,10 @@ MonoBehaviour:
     g: 1
     b: 1
     a: 1
+=======
+  selectedColor: {r: 0.8, g: 1, b: 0.8, a: 1}
+  normalColor: {r: 1, g: 1, b: 1, a: 1}
+>>>>>>> develop
   controller: {fileID: 0}
 --- !u!1 &1628871302
 GameObject:
@@ -3044,6 +3062,7 @@ MonoBehaviour:
   imageAvatar: {fileID: 1684522240}
   checkOverlay: {fileID: 1773675386}
   dimOverlay: {fileID: 1987091521}
+<<<<<<< HEAD
   selectedTint:
     r: 1
     g: 1
@@ -3054,6 +3073,10 @@ MonoBehaviour:
     g: 1
     b: 1
     a: 1
+=======
+  selectedTint: {r: 1, g: 1, b: 1, a: 1}
+  unselectedTint: {r: 1, g: 1, b: 1, a: 1}
+>>>>>>> develop
   controller: {fileID: 0}
 --- !u!1 &1773675386
 GameObject:
@@ -3340,6 +3363,7 @@ MonoBehaviour:
   imageAvatar: {fileID: 1963619569}
   checkOverlay: {fileID: 414347678}
   dimOverlay: {fileID: 1970496680}
+<<<<<<< HEAD
   selectedTint:
     r: 1
     g: 1
@@ -3350,6 +3374,10 @@ MonoBehaviour:
     g: 1
     b: 1
     a: 1
+=======
+  selectedTint: {r: 1, g: 1, b: 1, a: 1}
+  unselectedTint: {r: 1, g: 1, b: 1, a: 1}
+>>>>>>> develop
   controller: {fileID: 0}
 --- !u!1 &1970496678
 GameObject:
