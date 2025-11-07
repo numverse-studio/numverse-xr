@@ -839,7 +839,13 @@ PlayerSettings:
   XboxOneOverrideIdentityPublisher: 
   vrEditorSettings: {}
   cloudServicesEnabled:
+    Build: 0
+    Game Performance: 0
+    Legacy Analytics: 0
+    Purchasing: 0
+    UDP: 0
     UNet: 1
+    Unity Ads: 0
   luminIcon:
     m_Name: 
     m_ModelFolderPath: 
@@ -859,11 +865,11 @@ PlayerSettings:
   apiCompatibilityLevel: 6
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
-  cloudProjectId: 59ac1ddd-49ac-4506-99fc-f752d07ef581
+  cloudProjectId: 7ca6ea68-970b-41ba-be1a-992c97ba0680
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: Numverse
-  organizationId: ampudiaflores
+  organizationId: magz1
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
