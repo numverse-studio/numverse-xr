@@ -2,13 +2,22 @@
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;                 // InputField + Text (Legacy)
-using UnityEngine.SceneManagement;    // Solo por si necesitas algo puntual (no lo usamos para navegar)
+using UnityEngine.SceneManagement;    // (solo si necesitas algo puntual, no lo usamos para navegación)
+
+// =====================================================
+// AuthUIManager
+// -----------------------------------------------------
+// Gestiona login, registro y verificación del perfil,
+// incluyendo selección del grado si no se ha definido.
+// Compatible con SceneFlow y GameState persistente.
+// =====================================================
 
 public class AuthUIManager : MonoBehaviour
 {
     [Header("Backend")]
     [Tooltip("URL base de tu FastAPI (sin / al final). Ej: https://xxxx.ngrok-free.app")]
     public string baseUrl = "http://127.0.0.1:8000";
+
     [Tooltip("Timeout de requests en segundos")]
     public int timeoutSeconds = 15;
 
@@ -31,19 +40,23 @@ public class AuthUIManager : MonoBehaviour
     {
         public string access_token;
         public string token_type;
-        public int expires_in;      // en caso el el token expire
-        public string refresh_token; // refresca el token expirado
+        public int expires_in;
+        public string refresh_token;
         public string uid;
     }
     // ===================================
 
     void Start()
     {
-        // Si ya existe sesión, navega sin destruir SYS_Persistent (mantiene el rig)
+        // Si ya existe sesión, verificamos si tiene grado
         if (HasSession())
         {
-            Debug.Log("Sesión activa. UID: " + PlayerPrefs.GetString("uid"));
-            _ = SceneFlow.I.SwapContent("SCN_Capture");  // ⬅ clave para no perder el rig/passthrough
+            var uid = PlayerPrefs.GetString("uid", "");
+            if (GameState.I != null)
+                GameState.I.userId = uid;
+
+            SetStatus("Sesión activa. UID: " + uid);
+            EnsureGradeAndContinue();
         }
     }
 
@@ -60,7 +73,6 @@ public class AuthUIManager : MonoBehaviour
         StartCoroutine(PostAuth("/auth/login", email, pass));
     }
 
-    // (Opcional) Registro si decides usarlo
     public void OnClickRegister()
     {
         if (!inputEmail_R || !inputPassword_R || !inputConfirm_R)
@@ -85,20 +97,19 @@ public class AuthUIManager : MonoBehaviour
     {
         ClearSession();
         SetStatus("Sesión cerrada.");
-        // Si usas overlays/escenas, podrías volver al login:
+        // Si usas overlays o quieres volver al login:
         // _ = SceneFlow.I.SwapContent("SCN_Login");
     }
     // =============================================
 
+
     // ================== NETWORK ==================
     private IEnumerator PostAuth(string path, string email, string pass)
     {
-        // Asegura que baseUrl no termine en "/"
         var baseTrim = string.IsNullOrEmpty(baseUrl) ? "" : baseUrl.TrimEnd('/');
         var url = baseTrim + path;
 
         var payload = JsonUtility.ToJson(new Req { email = email, password = pass });
-
         using var req = new UnityWebRequest(url, "POST");
         byte[] bytes = System.Text.Encoding.UTF8.GetBytes(payload);
         req.uploadHandler = new UploadHandlerRaw(bytes);
@@ -121,15 +132,8 @@ public class AuthUIManager : MonoBehaviour
         }
 
         TokenResp resp = null;
-        try
-        {
-            resp = JsonUtility.FromJson<TokenResp>(req.downloadHandler.text);
-        }
-        catch
-        {
-            // JsonUtility es estricto; si el backend agrega campos extra no pasa nada,
-            // pero si cambia los nombres, aquí fallaría.
-        }
+        try { resp = JsonUtility.FromJson<TokenResp>(req.downloadHandler.text); }
+        catch { /* JSON inválido */ }
 
         if (resp == null || string.IsNullOrEmpty(resp.access_token))
         {
@@ -140,10 +144,44 @@ public class AuthUIManager : MonoBehaviour
         SaveSession(resp);
         SetStatus("Login correcto.");
 
-        // 👉 Cambia de escena sin destruir la persistente (mantiene rig/passthrough)
-        _ = SceneFlow.I.SwapContent("SCN_Capture");
+        // 🔹 Flujo unificado → verifica grado
+        EnsureGradeAndContinue();
     }
     // =============================================
+
+
+    // ================== PERFIL / GRADO ==================
+    private void EnsureGradeAndContinue()
+    {
+        // Configura el baseUrl del cliente de perfil
+        ProfileClient.BaseUrl = baseUrl;
+
+        StartCoroutine(ProfileClient.NeedsSetup((ns) =>
+        {
+            if (ns != null && ns.needs_setup)
+            {
+                // Falta avatar o grado → mandar a onboarding
+                _ = SceneFlow.I.SwapContent("SCN_ProfileSetup");
+            }
+            else
+            {
+                // Todo correcto → ir a captura
+                _ = SceneFlow.I.SwapContent("SCN_Capture");
+            }
+        },
+        (err) =>
+        {
+            Debug.LogWarning("[Profile Guard] " + err);
+            // Fallback amigable si hay problema de red
+            _ = SceneFlow.I.SwapContent("SCN_Capture");
+        }));
+    }
+
+
+
+
+    // ====================================================
+
 
     // ================== HELPERS ==================
     private void SetStatus(string msg)
@@ -163,18 +201,18 @@ public class AuthUIManager : MonoBehaviour
         PlayerPrefs.SetString("refresh_token", t.refresh_token ?? "");
         PlayerPrefs.SetString("uid", t.uid ?? "");
 
-        // guardamos el instante de expiración (margen -30s)
         long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         long expAt = now + Mathf.Max(0, t.expires_in - 30);
         PlayerPrefs.SetString("access_expires_at", expAt.ToString());
         PlayerPrefs.Save();
 
-        if (GameState.I != null) GameState.I.userId = t.uid ?? "";
+        if (GameState.I != null)
+            GameState.I.userId = t.uid ?? "";
     }
 
-    // 3) Helpers estáticos para otros scripts
     public static string GetAccessToken() => PlayerPrefs.GetString("access_token", "");
     public static string GetRefreshToken() => PlayerPrefs.GetString("refresh_token", "");
+
     public static bool IsAccessTokenExpired()
     {
         var s = PlayerPrefs.GetString("access_expires_at", "0");
