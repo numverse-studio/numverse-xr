@@ -231,33 +231,34 @@ public class AuthUIManager : MonoBehaviour
     }
     // =============================================
 
-    // ================== MODO OFFLINE ==================
+    // ================== MODO OFFLINE (con pantalla de carga 5s) ==================
     public void OnClickOfflineMode()
     {
-        // Limpia sesión por si había alguna previa
         ClearSession();
-
-        // Opcional: guardar flag de modo offline (para otras escenas)
         PlayerPrefs.SetInt("offline_mode", 1);
         PlayerPrefs.Save();
 
         SetStatus("Entrando en modo offline...");
 
-        // Carga la escena que no requiere autenticación
-        StartCoroutine(LoadOfflineSceneAfterDelay(5f));
+        if (SceneFlow.I != null)
+        {
+            // 1) Muestra inmediatamente la escena de carga
+            _ = SceneFlow.I.SwapContent("SCN_LoadingOffline");
 
-        // Si no usas SceneFlow y prefieres cargar directo:
-        // SceneManager.LoadScene("SCN_CaptureOffline");
+            // 2) Espera 5s desde un objeto persistente (SceneFlow) y luego cambia a la escena offline
+            SceneFlow.I.StartCoroutine(LoadOfflineAfterDelay(5f));
+        }
+        else
+        {
+            Debug.LogError("SceneFlow no disponible. Evita usar SceneManager con tu flujo actual.");
+        }
     }
-    private IEnumerator LoadOfflineSceneAfterDelay(float delaySeconds)
+
+    private IEnumerator LoadOfflineAfterDelay(float delaySeconds)
     {
-        yield return new WaitForSeconds(delaySeconds);
+        yield return new WaitForSecondsRealtime(delaySeconds);
 
-        // Si usas SceneFlow
-        _ = SceneFlow.I.SwapContent("SCN_Offline_Mode");
-
-        // Si prefieres el método nativo de Unity:
-        // SceneManager.LoadScene("SCN_CaptureOffline");
+        if (SceneFlow.I != null)
+            _ = SceneFlow.I.SwapContent("SCN_Offline_Mode");
     }
-    // 
 }
