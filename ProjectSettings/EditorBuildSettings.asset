@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Numverse/Scenes/SCN_ProfileSetup.unity
     guid: 52a05ca4f12396948a0a7a1fbf47512c
+  - enabled: 1
+    path: Assets/Numverse/Scenes/SCN_Offline_Mode.unity
+    guid: 2a799109f159ed24ca2964367b41c432
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 0a6d5a858fcaa1f47896bb030245f0d3, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 126f0558153f64e40af461ca5ead31ae, type: 2}

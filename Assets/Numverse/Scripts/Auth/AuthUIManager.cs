@@ -230,4 +230,34 @@ public class AuthUIManager : MonoBehaviour
         PlayerPrefs.DeleteKey("uid");
     }
     // =============================================
+
+    // ================== MODO OFFLINE ==================
+    public void OnClickOfflineMode()
+    {
+        // Limpia sesión por si había alguna previa
+        ClearSession();
+
+        // Opcional: guardar flag de modo offline (para otras escenas)
+        PlayerPrefs.SetInt("offline_mode", 1);
+        PlayerPrefs.Save();
+
+        SetStatus("Entrando en modo offline...");
+
+        // Carga la escena que no requiere autenticación
+        StartCoroutine(LoadOfflineSceneAfterDelay(5f));
+
+        // Si no usas SceneFlow y prefieres cargar directo:
+        // SceneManager.LoadScene("SCN_CaptureOffline");
+    }
+    private IEnumerator LoadOfflineSceneAfterDelay(float delaySeconds)
+    {
+        yield return new WaitForSeconds(delaySeconds);
+
+        // Si usas SceneFlow
+        _ = SceneFlow.I.SwapContent("SCN_Offline_Mode");
+
+        // Si prefieres el método nativo de Unity:
+        // SceneManager.LoadScene("SCN_CaptureOffline");
+    }
+    // 
 }
