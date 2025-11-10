@@ -230,4 +230,35 @@ public class AuthUIManager : MonoBehaviour
         PlayerPrefs.DeleteKey("uid");
     }
     // =============================================
+
+    // ================== MODO OFFLINE (con pantalla de carga 5s) ==================
+    public void OnClickOfflineMode()
+    {
+        ClearSession();
+        PlayerPrefs.SetInt("offline_mode", 1);
+        PlayerPrefs.Save();
+
+        SetStatus("Entrando en modo offline...");
+
+        if (SceneFlow.I != null)
+        {
+            // 1) Muestra inmediatamente la escena de carga
+            _ = SceneFlow.I.SwapContent("SCN_LoadingOffline");
+
+            // 2) Espera 5s desde un objeto persistente (SceneFlow) y luego cambia a la escena offline
+            SceneFlow.I.StartCoroutine(LoadOfflineAfterDelay(5f));
+        }
+        else
+        {
+            Debug.LogError("SceneFlow no disponible. Evita usar SceneManager con tu flujo actual.");
+        }
+    }
+
+    private IEnumerator LoadOfflineAfterDelay(float delaySeconds)
+    {
+        yield return new WaitForSecondsRealtime(delaySeconds);
+
+        if (SceneFlow.I != null)
+            _ = SceneFlow.I.SwapContent("SCN_Offline_Mode");
+    }
 }
