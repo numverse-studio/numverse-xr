@@ -6,10 +6,10 @@ using System.Collections;
 public class CaptureUXController : MonoBehaviour
 {
     [Header("Referencias")]
-    public CaptureGuideViewportGuard guard;   // GuideFrame (script de verificación)
+    public CaptureGuideViewportGuard guard;   // GuideFrame
     public CanvasGroup alertGroup;            // Panel_Alert (CanvasGroup)
-    public TMP_Text messageTMP;               // <-- Asigna tu Text (TMP)
-    public Button btnCapturar;                // Button_Capturar
+    public TMP_Text messageTMP;              // Texto dentro de la tarjeta
+    public Button btnCapturar;               // Botón "Tomar Foto"
 
     [Header("Mensajes")]
     [TextArea]
@@ -17,22 +17,38 @@ public class CaptureUXController : MonoBehaviour
         "¡Ups! Asegúrate de colocar tu ejercicio justo delante tuyo 😊";
 
     [Header("Animación")]
-    public float fadeTime = 0.2f;             // 200 ms
+    public float fadeTime = 0.2f;            // 200 ms
+
+    [Header("Debug")]
+    public bool logDebug = true;
 
     bool _shown;
 
     void Start()
     {
         if (messageTMP) messageTMP.text = "";
-        SetAlertVisible(false, true);  // oculto al inicio
-        if (btnCapturar) btnCapturar.interactable = false;
+
+        // Aseguramos que el objeto exista pero esté invisible
+        if (alertGroup)
+        {
+            alertGroup.gameObject.SetActive(true);
+            alertGroup.alpha = 0f;
+            alertGroup.blocksRaycasts = false;
+            alertGroup.interactable = false;
+        }
+
+        _shown = false;
+
+        if (btnCapturar)
+            btnCapturar.interactable = false;
     }
 
     void Update()
     {
-        bool ok = guard && guard.IsFullyVisible;
+        bool ok = (guard != null) && guard.IsFullyVisible;
 
-        if (btnCapturar) btnCapturar.interactable = ok;
+        if (btnCapturar)
+            btnCapturar.interactable = ok;
 
         if (!ok && !_shown)
         {
@@ -47,30 +63,50 @@ public class CaptureUXController : MonoBehaviour
 
     void SetAlertVisible(bool visible, bool instant)
     {
+        if (!alertGroup) return;
+
         _shown = visible;
+        alertGroup.gameObject.SetActive(true); // siempre lo encendemos para animar
+
+        if (logDebug)
+            Debug.Log($"[CaptureUXController] SetAlertVisible({visible}, instant:{instant})");
+
         StopAllCoroutines();
+
         if (instant)
         {
             alertGroup.alpha = visible ? 1f : 0f;
             alertGroup.blocksRaycasts = visible;
-            alertGroup.interactable = false; // es informativa
+            alertGroup.interactable = false;
+
+            if (!visible)
+                alertGroup.gameObject.SetActive(false);
+
             return;
         }
-        StartCoroutine(FadeRoutine(visible ? 1f : 0f));
+
+        StartCoroutine(FadeRoutine(visible));
     }
 
-    IEnumerator FadeRoutine(float target)
+    IEnumerator FadeRoutine(bool visible)
     {
-        alertGroup.interactable = false;
-        alertGroup.blocksRaycasts = (target > 0f);
+        float target = visible ? 1f : 0f;
         float start = alertGroup.alpha;
         float t = 0f;
+
+        alertGroup.blocksRaycasts = visible;
+        alertGroup.interactable = false;
+
         while (t < fadeTime)
         {
             t += Time.deltaTime;
             alertGroup.alpha = Mathf.Lerp(start, target, t / fadeTime);
             yield return null;
         }
+
         alertGroup.alpha = target;
+
+        if (!visible)
+            alertGroup.gameObject.SetActive(false);
     }
 }
