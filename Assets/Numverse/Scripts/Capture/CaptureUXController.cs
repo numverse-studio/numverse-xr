@@ -12,6 +12,11 @@ public class CaptureUXController : MonoBehaviour
     public Button btnCapturar;               // Button_Capturar
     public RectTransform card;               // RectTransform de "Card" dentro de Panel_Alert
 
+    [Header("Audio")]
+    public AudioSource audioSource;          // AudioSource en AlertCanvas
+    public AudioClip showSfx;                // sonido al aparecer
+    public AudioClip hideSfx;                // sonido al desaparecer (opcional)
+
     [Header("Mensajes")]
     [TextArea]
     public string copyWarning =
@@ -19,8 +24,8 @@ public class CaptureUXController : MonoBehaviour
 
     [Header("Animación")]
     public float fadeTime = 0.2f;            // 200 ms
-    public float popUpTime = 0.17f;          // tiempo subida del pop
-    public float popDownTime = 0.10f;        // tiempo bajada del pop
+    public float popUpTime = 0.12f;          // tiempo subida del pop
+    public float popDownTime = 0.08f;        // tiempo bajada del pop
 
     [Header("Debug")]
     public bool logDebug = true;
@@ -70,6 +75,7 @@ public class CaptureUXController : MonoBehaviour
     {
         if (!alertGroup) return;
 
+        bool wasShown = _shown;
         _shown = visible;
         alertGroup.gameObject.SetActive(true);
 
@@ -77,6 +83,19 @@ public class CaptureUXController : MonoBehaviour
             Debug.Log($"[CaptureUXController] SetAlertVisible({visible}, instant:{instant})");
 
         StopAllCoroutines();
+
+        // 🎵 Sonido según transición
+        if (audioSource)
+        {
+            if (visible && !wasShown && showSfx)
+            {
+                audioSource.PlayOneShot(showSfx);
+            }
+            else if (!visible && wasShown && hideSfx)
+            {
+                audioSource.PlayOneShot(hideSfx);
+            }
+        }
 
         if (instant)
         {
@@ -130,7 +149,6 @@ public class CaptureUXController : MonoBehaviour
 
     IEnumerator PopRoutine()
     {
-        // POP: 0.8 -> 1.05 -> 1.0
         Vector3 start = Vector3.one * 0.8f;
         Vector3 peak = Vector3.one * 1.05f;
         Vector3 end = Vector3.one;
