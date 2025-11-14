@@ -20,6 +20,11 @@ public class CaptureController : MonoBehaviour
     [Tooltip("Tiempo máximo de espera en segundos")]
     public int timeoutSeconds = 30;
 
+    [Header("SFX Captura")]
+    public AudioSource captureAudioSource;
+    public AudioClip captureShutterClip;
+
+
     Camera _cam;
     Texture2D _lastFullFrame, _lastCrop;
 
@@ -69,8 +74,15 @@ public class CaptureController : MonoBehaviour
         GameState.I.capturedTexture = _lastCrop;
         btnEnviarIA.interactable = true;
 
+        // 🔊 Sonido de cámara
+        if (captureAudioSource != null && captureShutterClip != null)
+        {
+            captureAudioSource.PlayOneShot(captureShutterClip);
+        }
+
         Log($"📸 Capturado {full.width}x{full.height} → crop {r.width}x{r.height}");
     }
+
 
     // --------------- ENVÍO A IA -----------------
     public void DoSendToAI()
