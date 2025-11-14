@@ -24,6 +24,18 @@ public class CaptureController : MonoBehaviour
     public AudioSource captureAudioSource;
     public AudioClip captureShutterClip;
 
+    [Header("Feedback Visual")]
+    public CameraFlash cameraFlash;
+
+    [Header("UX Marco")]
+    public CaptureGuidePulse guidePulse;
+
+    [Header("UX Transición")]
+    public UICaptureOutro captureOutro;
+
+
+
+
 
     Camera _cam;
     Texture2D _lastFullFrame, _lastCrop;
@@ -80,8 +92,22 @@ public class CaptureController : MonoBehaviour
             captureAudioSource.PlayOneShot(captureShutterClip);
         }
 
+        // ✨ Flash visual
+        if (cameraFlash != null)
+        {
+            cameraFlash.TriggerFlash();
+        }
+
+        // 💥 Snap del marco al capturar
+        if (guidePulse != null)
+        {
+            guidePulse.SnapOnce();
+        }
+
         Log($"📸 Capturado {full.width}x{full.height} → crop {r.width}x{r.height}");
     }
+
+
 
 
     // --------------- ENVÍO A IA -----------------
@@ -162,8 +188,19 @@ public class CaptureController : MonoBehaviour
                 var respR = JsonUtility.FromJson<AIResp>(jsonR);
                 if (respR == null || respR.steps == null || respR.steps.Length == 0) { Log("⚠️ Respuesta vacía."); yield break; }
                 GameState.I.aiSteps = respR.steps;
-                if (SceneFlow.I != null) yield return WaitTask(SceneFlow.I.SwapContent("SCN_Board"));
+
+                // ✨ Animación de salida antes de ir al pizarrón (en el flujo de retry)
+                if (captureOutro != null)
+                {
+                    yield return captureOutro.PlayOutro();
+                }
+
+                if (SceneFlow.I != null)
+                {
+                    yield return WaitTask(SceneFlow.I.SwapContent("SCN_Board"));
+                }
                 yield break;
+
             }
             Log("❌ Refresh falló. Inicia sesión de nuevo.");
             yield break;
@@ -184,7 +221,18 @@ public class CaptureController : MonoBehaviour
             yield break;
         }
         GameState.I.aiSteps = resp.steps;
-        if (SceneFlow.I != null) yield return WaitTask(SceneFlow.I.SwapContent("SCN_Board"));
+
+        // ✨ Animación de salida antes de ir al pizarrón
+        if (captureOutro != null)
+        {
+            yield return captureOutro.PlayOutro();
+        }
+
+        if (SceneFlow.I != null)
+        {
+            yield return WaitTask(SceneFlow.I.SwapContent("SCN_Board"));
+        }
+
     }
 
     // ===== Helpers =====
