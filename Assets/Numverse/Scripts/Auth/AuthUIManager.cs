@@ -259,6 +259,6 @@ public class AuthUIManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(delaySeconds);
 
         if (SceneFlow.I != null)
-            _ = SceneFlow.I.SwapContent("SCN_Offline_Mode");
+            _ = SceneFlow.I.SwapContent("SCN_Offline_Setup");
     }
 }
