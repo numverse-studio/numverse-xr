@@ -627,8 +627,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Ingresar
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
+  m_sharedMaterial: {fileID: 2463785335690110280, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1110,8 +1110,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\xBFSin conexi\xF3n?"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
+  m_sharedMaterial: {fileID: 2463785335690110280, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1244,8 +1244,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\xA1No pasa nada! Usa la pizarra con este bot\xF3n."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
+  m_sharedMaterial: {fileID: 2463785335690110280, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1378,8 +1378,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Modo offline
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
+  m_sharedMaterial: {fileID: 2463785335690110280, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2644,7 +2644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0397aa566025744a8e502aae7a74f1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseUrl: https://stirless-postcretaceous-shantel.ngrok-free.dev
+  baseUrl: https://unadmiring-lera-thunderstruck.ngrok-free.dev
   timeoutSeconds: 15
   inputEmail: {fileID: 2118367938}
   inputPassword: {fileID: 537275193}
@@ -3236,8 +3236,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Crear cuenta
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
+  m_sharedMaterial: {fileID: 2463785335690110280, guid: 130fd9d3b95aa3049a32ae9b3b9c4c66, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
