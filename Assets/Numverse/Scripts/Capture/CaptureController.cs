@@ -64,9 +64,20 @@ public class CaptureController : MonoBehaviour
     void OnDestroy()
     {
         HeadsetCameraService.I?.StopHeadsetCamera();
-        if (_lastFullFrame) Destroy(_lastFullFrame);
-        if (_lastCrop) Destroy(_lastCrop);
+
+        // Podemos liberar el frame completo (no lo usamos después)
+        if (_lastFullFrame)
+            Destroy(_lastFullFrame);
+
+        // Nota: la textura recortada se usa en SCN_Board, no destruir aquí.
+
+        // 👇 IMPORTANTE:
+        // NO destruir _lastCrop porque GameState.I.capturedTexture apunta a esta textura
+        // y la necesitamos en SCN_Board.
+        // if (_lastCrop) Destroy(_lastCrop);
     }
+
+
 
     // --------------- CAPTURA -----------------
     void DoCapture()
@@ -83,6 +94,7 @@ public class CaptureController : MonoBehaviour
         if (_lastCrop) Destroy(_lastCrop);
         _lastCrop = CaptureUtil.Crop(full, r);
 
+        GameState.I.fullCapturedTexture = full;      // NUEVO
         GameState.I.capturedTexture = _lastCrop;
         btnEnviarIA.interactable = true;
 
@@ -125,12 +137,16 @@ public class CaptureController : MonoBehaviour
     [System.Serializable]
     class AIResp
     {
+        // los atributos deben coincidir con la respuesta JSON del backend
         public string request_id;
         public string[] steps;
         public int duration_ms;
         public string uid;
         public string source_scene;
+        public string exercise_equation;
     }
+
+
 
     IEnumerator SendCaptureToAI()
     {
@@ -188,6 +204,8 @@ public class CaptureController : MonoBehaviour
                 var respR = JsonUtility.FromJson<AIResp>(jsonR);
                 if (respR == null || respR.steps == null || respR.steps.Length == 0) { Log("⚠️ Respuesta vacía."); yield break; }
                 GameState.I.aiSteps = respR.steps;
+                GameState.I.exerciseEquation = respR.exercise_equation;
+                Debug.Log($"[CaptureController] (retry) exercise_equation: '{GameState.I.exerciseEquation}'");
 
                 // ✨ Animación de salida antes de ir al pizarrón (en el flujo de retry)
                 if (captureOutro != null)
@@ -220,7 +238,13 @@ public class CaptureController : MonoBehaviour
             Log("⚠️ Respuesta vacía del servidor.");
             yield break;
         }
+
+        // Guardar pasos en GameState
         GameState.I.aiSteps = resp.steps;
+
+        // guardar ecuación limpia
+        GameState.I.exerciseEquation = resp.exercise_equation;
+        Debug.Log($"[CaptureController] exercise_equation: '{GameState.I.exerciseEquation}'");
 
         // ✨ Animación de salida antes de ir al pizarrón
         if (captureOutro != null)
