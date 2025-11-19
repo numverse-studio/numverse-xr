@@ -14,17 +14,28 @@ public class OfflineModeManager : MonoBehaviour
     public AudioClip errorClip;
     public AudioClip correctClip; // opcional
 
+    [Header("Animación de texto")]
+    public QuestionTextAnimator questionAnimator;
+
     [Header("Colores")]
     public Color normalColor = Color.white;
     public Color correctColor = Color.green;
     public Color wrongColor = Color.red;
 
+    [Header("Confetti FX")]
+    [Tooltip("Objeto del confetti ya colocado en la escena (Particle System).")]
+    public GameObject confettiObject;
+    public float nextQuestionDelay = 3f;
+
     private List<OfflineExercise> exercises;
     private int currentIndex = 0;
     private bool isWaitingNext = false;
+    private ParticleSystem confettiPS;
 
     private void Start()
     {
+        
+
         // Obtener el grado seleccionado
         OfflineGrade grade = OfflineRuntimeState.GetGrade();
 
@@ -59,13 +70,25 @@ public class OfflineModeManager : MonoBehaviour
         // Resetear colores
         foreach (var btn in optionButtons)
         {
+            btn.gameObject.SetActive(true);
+            btn.interactable = true;
+
             var colors = btn.colors;
             colors.normalColor = normalColor;
             btn.colors = colors;
         }
 
         OfflineExercise ex = exercises[currentIndex];
-        txtStatement.text = ex.statement;
+
+        if (questionAnimator != null)
+        {
+            questionAnimator.ShowText(ex.statement);
+        }
+        else
+        {
+            // Fallback por si no se asignó el animador
+            txtStatement.text = ex.statement;
+        }
 
         // Asignar textos de las 4 opciones
         for (int i = 0; i < optionButtons.Length; i++)
@@ -96,21 +119,62 @@ public class OfflineModeManager : MonoBehaviour
         // Reproducir sonido
         if (isCorrect)
         {
+            // Sonido correcto (si hay)
             if (correctClip != null && audioSource != null)
                 audioSource.PlayOneShot(correctClip);
+
+
+            // Aquí debes llamar PlayConfetti()
+            PlayConfetti();
 
             // Pasar a la siguiente pregunta
             isWaitingNext = true;
             currentIndex++;
 
-            // Pequeño delay antes de mostrar la siguiente (para que se vea el color)
-            Invoke(nameof(ShowCurrentExercise), 0.7f);
+            // Ocultar botones durante el delay
+            foreach (var btn in optionButtons)
+            {
+                btn.gameObject.SetActive(false);
+            }
+
+            // Mostrar la siguiente pregunta después de 'nextQuestionDelay' segundos
+            Invoke(nameof(GoToNextQuestion), nextQuestionDelay);
         }
         else
         {
             if (errorClip != null && audioSource != null)
                 audioSource.PlayOneShot(errorClip);
             // NO pasamos a la siguiente, solo se marca en rojo
+            // Permitir que vuelva a intentar la misma pregunta
+            foreach (var btn in optionButtons)
+            {
+                btn.interactable = true;
+            }
         }
+    }
+
+    private void PlayConfetti()
+    {
+        if (confettiObject == null)
+            return;
+
+        // Asegurar que el GO esté encendido
+        if (!confettiObject.activeSelf)
+            confettiObject.SetActive(true);
+
+        if (confettiPS == null)
+            confettiPS = confettiObject.GetComponent<ParticleSystem>();
+
+        // Reiniciar correctamente sin apagar el GameObject
+        confettiPS.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        confettiPS.Clear(true);
+        confettiPS.time = 0f;
+
+        confettiPS.Play(true);
+    }
+
+    private void GoToNextQuestion()
+    {
+        ShowCurrentExercise();
     }
 }
