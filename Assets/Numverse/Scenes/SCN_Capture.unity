@@ -2348,7 +2348,7 @@ MonoBehaviour:
   btnCapturar: {fileID: 273123348}
   btnEnviarIA: {fileID: 351671219}
   debugText: {fileID: 1098321531}
-  baseUrl: https://unadmiring-lera-thunderstruck.ngrok-free.dev
+  baseUrl: https://stirless-postcretaceous-shantel.ngrok-free.dev
   timeoutSeconds: 30
   captureAudioSource: {fileID: 1123461213}
   captureShutterClip: {fileID: 8300000, guid: 659d6d0e872b14f4aaf11c5d6c103594, type: 3}
@@ -3821,7 +3821,7 @@ Transform:
   m_GameObject: {fileID: 1778954534}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.098972194, y: 1.4127885, z: 1.5163159}
+  m_LocalPosition: {x: 0.38, y: 1.4127885, z: 1.5163159}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
