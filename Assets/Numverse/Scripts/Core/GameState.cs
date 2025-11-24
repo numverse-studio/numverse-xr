@@ -39,6 +39,12 @@ public class GameState : MonoBehaviour
     [Tooltip("Ecuación limpia o enunciado principal detectado por la IA (ej: \"7 + 5\").")]
     public string exerciseEquation;
 
+    [Tooltip("Las 4 alternativas devueltas por la IA (siempre 4).")]
+    public int[] aiChoices;
+
+    [Tooltip("Índice correcto dentro de aiChoices (0,1,2,3).")]
+    public int aiCorrectIndex;
+
 
     // =====================
     // 👤 USUARIO / PERFIL
@@ -59,4 +65,6 @@ public class GameState : MonoBehaviour
 
     // Propiedad de conveniencia
     public bool HasGrade => grade >= 1 && grade <= 3;
+    public bool HasChoices => aiChoices != null && aiChoices.Length == 4;
+
 }

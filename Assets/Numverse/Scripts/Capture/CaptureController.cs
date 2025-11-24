@@ -137,14 +137,21 @@ public class CaptureController : MonoBehaviour
     [System.Serializable]
     class AIResp
     {
-        // los atributos deben coincidir con la respuesta JSON del backend
         public string request_id;
         public string[] steps;
         public int duration_ms;
         public string uid;
         public string source_scene;
+
         public string exercise_equation;
+
+        // NUEVO — 4 alternativas numéricas
+        public int[] choices;
+
+        // NUEVO — índice correcto (0-3)
+        public int correct_index;
     }
+
 
 
 
@@ -205,6 +212,9 @@ public class CaptureController : MonoBehaviour
                 if (respR == null || respR.steps == null || respR.steps.Length == 0) { Log("⚠️ Respuesta vacía."); yield break; }
                 GameState.I.aiSteps = respR.steps;
                 GameState.I.exerciseEquation = respR.exercise_equation;
+                GameState.I.aiChoices = respR.choices;
+                GameState.I.aiCorrectIndex = respR.correct_index;
+
                 Debug.Log($"[CaptureController] (retry) exercise_equation: '{GameState.I.exerciseEquation}'");
 
                 // ✨ Animación de salida antes de ir al pizarrón (en el flujo de retry)
@@ -241,10 +251,17 @@ public class CaptureController : MonoBehaviour
 
         // Guardar pasos en GameState
         GameState.I.aiSteps = resp.steps;
-
         // guardar ecuación limpia
         GameState.I.exerciseEquation = resp.exercise_equation;
+
+        // guadar nuevas alternativas
+        GameState.I.aiChoices = resp.choices;
+        // guardar índice correcto de la alternativa
+        GameState.I.aiCorrectIndex = resp.correct_index;
+
         Debug.Log($"[CaptureController] exercise_equation: '{GameState.I.exerciseEquation}'");
+        Debug.Log($"[AI] eq: {resp.exercise_equation}");
+        Debug.Log($"[AI] choices: {string.Join(",", resp.choices)}  correct={resp.correct_index}");
 
         // ✨ Animación de salida antes de ir al pizarrón
         if (captureOutro != null)
