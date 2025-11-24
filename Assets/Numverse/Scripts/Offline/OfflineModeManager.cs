@@ -18,11 +18,10 @@ public class OfflineModeManager : MonoBehaviour
     public QuestionTextAnimator questionAnimator;
 
     [Header("Animación de botones")]
-    [Tooltip("Animadores de pop para cada botón de opción (mismo orden que optionButtons).")]
     public ButtonPopAnimator[] optionButtonAnimators;
 
     [Header("GIFs de error")]
-    public GameObject[] wrongGifObjects; // 4 elementos, uno por cada botón
+    public GameObject[] wrongGifObjects; // 4 elementos
 
     [Header("Colores")]
     public Color normalColor = Color.white;
@@ -30,33 +29,61 @@ public class OfflineModeManager : MonoBehaviour
     public Color wrongColor = Color.red;
 
     [Header("Confetti FX")]
-    [Tooltip("Objeto del confetti ya colocado en la escena (Particle System).")]
     public GameObject confettiObject;
     public float nextQuestionDelay = 3f;
+
+
+    [Header("Mensajes motivacionales")]
+    public TextMeshProUGUI txtMotivation;
+
+    [Header("Animación final")]
+    public GameObject completionAnimationObject;
 
     private List<OfflineExercise> exercises;
     private int currentIndex = 0;
     private bool isWaitingNext = false;
 
+
+    private static readonly string[] motivationalPhrases = new[]
+    {
+        "¡Muy bien por intentarlo, inténtalo otra vez!",
+        "Equivocarse es parte de aprender, tú puedes.",
+        "No te rindas, cada intento te hace más fuerte.",
+        "¡Buen esfuerzo! Prueba otra opción.",
+        "Los genios también se equivocan, sigue adelante.",
+        "Cada error te acerca a la respuesta correcta.",
+        "Respira hondo y vuelve a intentarlo.",
+        "Tu cerebro se está ejercitando, ¡sigue así!",
+        "Estás haciendo un gran trabajo, no pares ahora.",
+        "Una más, tú puedes lograrlo.",
+        "Las mates se dominan practicando, vamos una vez más.",
+        "Confío en ti, prueba de nuevo!",
+        "¡Eso fue un buen intento!",
+        "No pasa nada, fallar es avanzar.",
+        "Mira bien el problema, tú sabes hacerlo.",
+        "Poquito a poquito se llega lejos.",
+        "Tu esfuerzo vale mucho, sigue intentando.",
+        "Aprender es como un juego, inténtalo otra vez.",
+        "¡Te está saliendo muy bien, sigue jugando!",
+        "Cada intento suma, vamos por la correcta."
+    };
+
     private ParticleSystem confettiPS;
 
     private void Start()
     {
-        // Confetti: obtener PS si existe
         if (confettiObject != null)
-        {
             confettiPS = confettiObject.GetComponent<ParticleSystem>();
-            // Si quieres que empiece apagado en runtime, desactiva el GO en el editor,
-            // no lo apagamos aquí para no cortar la simulación.
-        }
 
-        // Obtener el grado seleccionado
+        if (txtMotivation != null)
+            txtMotivation.gameObject.SetActive(false);
+
+        if (completionAnimationObject != null)
+            completionAnimationObject.SetActive(false);
+
         OfflineGrade grade = OfflineRuntimeState.GetGrade();
-
-        // Cargar ejercicios de la base offline (ya te devuelve 5 aleatorios)
         exercises = OfflineExerciseDatabase.GetExercisesForGrade(grade);
 
-        // Configurar listeners de los 4 botones
         for (int i = 0; i < optionButtons.Length; i++)
         {
             int capturedIndex = i;
@@ -68,88 +95,69 @@ public class OfflineModeManager : MonoBehaviour
 
     private void ShowCurrentExercise()
     {
-        if (currentIndex < 0 || currentIndex >= exercises.Count)
+        if (currentIndex >= exercises.Count)
         {
-            // Se acabaron las preguntas
-            if (txtStatement != null)
-            {
-                txtStatement.gameObject.SetActive(true);
-                txtStatement.text = "¡Muy bien! Has completado todos los ejercicios.";
-            }
+            txtStatement.text = "¡Muy bien! Has completado todos los ejercicios.";
+            txtStatement.gameObject.SetActive(true);
 
             foreach (var btn in optionButtons)
-            {
                 btn.gameObject.SetActive(false);
-            }
+
+            if (txtMotivation != null)
+                txtMotivation.gameObject.SetActive(false);
+
+            if (completionAnimationObject != null)
+                completionAnimationObject.SetActive(true);
+
             return;
         }
 
         isWaitingNext = false;
 
-        // Reactivar texto de la pregunta
-        if (txtStatement != null)
-            txtStatement.gameObject.SetActive(true);
+        txtStatement.gameObject.SetActive(true);
 
-        // Resetear botones
         for (int i = 0; i < optionButtons.Length; i++)
         {
             Button btn = optionButtons[i];
             btn.gameObject.SetActive(true);
             btn.interactable = true;
 
-            // Reset ColorBlock
             var colors = btn.colors;
             colors.normalColor = normalColor;
             btn.colors = colors;
 
-            // Reset color visual inmediato
             if (btn.targetGraphic != null)
                 btn.targetGraphic.color = normalColor;
         }
 
-        // Apagar todos los GIF de error
         if (wrongGifObjects != null)
         {
-            for (int i = 0; i < wrongGifObjects.Length; i++)
-            {
-                if (wrongGifObjects[i] != null)
-                    wrongGifObjects[i].SetActive(false);
-            }
+            foreach (var g in wrongGifObjects)
+                if (g != null)
+                    g.SetActive(false);
         }
 
-        // Obtener ejercicio y mostrar enunciado
+        if (txtMotivation != null)
+            txtMotivation.gameObject.SetActive(false);
+
         OfflineExercise ex = exercises[currentIndex];
 
         if (questionAnimator != null)
-        {
             questionAnimator.ShowText(ex.statement);
-        }
-        else if (txtStatement != null)
-        {
+        else
             txtStatement.text = ex.statement;
-        }
 
-        // Asignar textos de las 4 opciones
         for (int i = 0; i < optionButtons.Length; i++)
         {
             TextMeshProUGUI txt = optionButtons[i].GetComponentInChildren<TextMeshProUGUI>();
-            if (txt != null && i < ex.options.Length)
-            {
+            if (txt != null)
                 txt.text = ex.options[i];
-            }
         }
 
-        // Lanzar animación de pop de los botones
-        if (optionButtonAnimators != null && optionButtonAnimators.Length == optionButtons.Length)
-        {
-            for (int i = 0; i < optionButtonAnimators.Length; i++)
-            {
-                if (optionButtonAnimators[i] != null)
-                {
-                    optionButtonAnimators[i].PlayPop();
-                }
-            }
-        }
+        if (optionButtonAnimators != null)
+            foreach (var anim in optionButtonAnimators)
+                if (anim != null)
+                    anim.PlayPop();
     }
 
     private void OnOptionClicked(int index)
@@ -162,37 +170,30 @@ public class OfflineModeManager : MonoBehaviour
 
         Button clickedButton = optionButtons[index];
 
-        // Cambiar color visual inmediato del botón clicado
         if (clickedButton.targetGraphic != null)
-        {
             clickedButton.targetGraphic.color = isCorrect ? correctColor : wrongColor;
-        }
 
         if (isCorrect)
         {
-            // Sonido correcto (si hay)
             if (correctClip != null && audioSource != null)
                 audioSource.PlayOneShot(correctClip);
 
-            // Reproducir confetti si lo tienes configurado
             PlayConfetti();
 
-            // Ocultar botones
+            // NUEVO: YA NO SE OCULTAN LOS BOTONES AL INSTANTE
             foreach (var btn in optionButtons)
-            {
                 btn.interactable = false;
-                btn.gameObject.SetActive(false);
-            }
 
-            // Ocultar también el texto de la pregunta
             if (txtStatement != null)
                 txtStatement.gameObject.SetActive(false);
 
-            // Preparar para siguiente pregunta
+            if (txtMotivation != null)
+                txtMotivation.gameObject.SetActive(false);
+
             isWaitingNext = true;
             currentIndex++;
 
-            // Mostrar la siguiente pregunta después de 'nextQuestionDelay' segundos
+            // MANTENER BOTÓN VERDE 3s
             Invoke(nameof(GoToNextQuestion), nextQuestionDelay);
         }
         else
@@ -200,13 +201,16 @@ public class OfflineModeManager : MonoBehaviour
             if (errorClip != null && audioSource != null)
                 audioSource.PlayOneShot(errorClip);
 
-            // Bloquear el botón incorrecto
             clickedButton.interactable = false;
 
-            // Encender el GIF de error debajo de este botón
             if (wrongGifObjects != null && index < wrongGifObjects.Length)
-            {
                 wrongGifObjects[index].SetActive(true);
+
+            // NUEVO  frase motivacional
+            if (txtMotivation != null)
+            {
+                txtMotivation.text = motivationalPhrases[Random.Range(0, motivationalPhrases.Length)];
+                txtMotivation.gameObject.SetActive(true);
             }
         }
     }
@@ -221,7 +225,6 @@ public class OfflineModeManager : MonoBehaviour
         if (confettiObject == null)
             return;
 
-        // Asegurar que el GO esté encendido
         if (!confettiObject.activeSelf)
             confettiObject.SetActive(true);
 
@@ -230,7 +233,6 @@ public class OfflineModeManager : MonoBehaviour
 
         if (confettiPS != null)
         {
-            // Reiniciar correctamente sin apagar el GO
             confettiPS.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             confettiPS.Clear(true);
             confettiPS.time = 0f;
