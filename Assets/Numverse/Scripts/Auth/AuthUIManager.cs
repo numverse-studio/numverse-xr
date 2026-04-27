@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;    // (solo si necesitas algo puntual, no lo 
 // =====================================================
 // AuthUIManager
 // -----------------------------------------------------
-// Gestiona login, registro y verificación del perfil,
+// Gestiona login y verificación del perfil,
 // incluyendo selección del grado si no se ha definido.
 // Compatible con SceneFlow y GameState persistente.
 // =====================================================
@@ -26,10 +26,6 @@ public class AuthUIManager : MonoBehaviour
     public InputField inputPassword;
     public Text txtStatus;
 
-    [Header("Register UI (opcional)")]
-    public InputField inputEmail_R;
-    public InputField inputPassword_R;
-    public InputField inputConfirm_R;
 
     // ====== Modelos JSON mínimos ======
     [System.Serializable]
@@ -43,6 +39,7 @@ public class AuthUIManager : MonoBehaviour
         public int expires_in;
         public string refresh_token;
         public string uid;
+        public string name;
     }
     // ===================================
 
@@ -73,25 +70,18 @@ public class AuthUIManager : MonoBehaviour
         StartCoroutine(PostAuth("/auth/login", email, pass));
     }
 
-    public void OnClickRegister()
+    public void OnClickGoToSignUp()
     {
-        if (!inputEmail_R || !inputPassword_R || !inputConfirm_R)
+        if (SceneFlow.I != null)
         {
-            SetStatus("UI de registro no configurada.");
-            return;
+            _ = SceneFlow.I.SwapContent("SCN_Sign_Up");
         }
-
-        var email = inputEmail_R.text.Trim();
-        var pass = inputPassword_R.text;
-        var conf = inputConfirm_R.text;
-
-        if (!IsValidEmail(email)) { SetStatus("Correo inválido."); return; }
-        if (pass.Length < 6) { SetStatus("La contraseña debe tener al menos 6 caracteres."); return; }
-        if (pass != conf) { SetStatus("Las contraseñas no coinciden."); return; }
-
-        SetStatus("Creando cuenta...");
-        StartCoroutine(PostAuth("/auth/register", email, pass));
+        else
+        {
+            Debug.LogError("SceneFlow no disponible. No se puede ir a SCN_Sign_Up.");
+        }
     }
+
 
     public void OnClickLogout()
     {
@@ -200,6 +190,9 @@ public class AuthUIManager : MonoBehaviour
         PlayerPrefs.SetString("access_token", t.access_token);
         PlayerPrefs.SetString("refresh_token", t.refresh_token ?? "");
         PlayerPrefs.SetString("uid", t.uid ?? "");
+
+        if (!string.IsNullOrEmpty(t.name))
+            PlayerPrefs.SetString("name", t.name);
 
         long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         long expAt = now + Mathf.Max(0, t.expires_in - 30);

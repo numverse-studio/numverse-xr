@@ -283,7 +283,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 144402147}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1481805387}
+        m_TargetAssemblyTypeName: AuthUIManager, Assembly-CSharp
+        m_MethodName: OnClickGoToSignUp
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &144402147
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2649,9 +2661,6 @@ MonoBehaviour:
   inputEmail: {fileID: 2118367938}
   inputPassword: {fileID: 537275193}
   txtStatus: {fileID: 0}
-  inputEmail_R: {fileID: 0}
-  inputPassword_R: {fileID: 0}
-  inputConfirm_R: {fileID: 0}
 --- !u!1 &1485127286
 GameObject:
   m_ObjectHideFlags: 0
