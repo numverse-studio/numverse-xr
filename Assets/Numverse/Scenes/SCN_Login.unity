@@ -2656,8 +2656,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0397aa566025744a8e502aae7a74f1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseUrl: https://stirless-postcretaceous-shantel.ngrok-free.dev
-  timeoutSeconds: 15
+  baseUrl: https://numverse-backend-ebt6mx454q-uc.a.run.app
+  timeoutSeconds: 40
   inputEmail: {fileID: 2118367938}
   inputPassword: {fileID: 537275193}
   txtStatus: {fileID: 0}

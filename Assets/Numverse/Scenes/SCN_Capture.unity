@@ -2496,8 +2496,8 @@ MonoBehaviour:
   btnCapturar: {fileID: 273123348}
   btnEnviarIA: {fileID: 351671219}
   debugText: {fileID: 1098321531}
-  baseUrl: https://stirless-postcretaceous-shantel.ngrok-free.dev
-  timeoutSeconds: 30
+  baseUrl: https://numverse-backend-ebt6mx454q-uc.a.run.app
+  timeoutSeconds: 40
   captureAudioSource: {fileID: 1123461213}
   captureShutterClip: {fileID: 8300000, guid: 659d6d0e872b14f4aaf11c5d6c103594, type: 3}
   cameraFlash: {fileID: 309095277}
