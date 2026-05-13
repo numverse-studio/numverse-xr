@@ -15,10 +15,10 @@ public class CaptureController : MonoBehaviour
     public TextMeshProUGUI debugText;
 
     [Header("Backend")]
-    [Tooltip("URL base de tu FastAPI (usa HTTPS ngrok o Cloud Run)")]
-    public string baseUrl = "https://<tu-subdominio>.ngrok-free.app";
     [Tooltip("Tiempo máximo de espera en segundos")]
-    public int timeoutSeconds = 30;
+    public int timeoutSeconds = 120;
+
+    private string baseUrl => ApiConfig.BaseUrl;
 
     [Header("SFX Captura")]
     public AudioSource captureAudioSource;

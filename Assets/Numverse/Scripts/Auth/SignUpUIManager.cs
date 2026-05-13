@@ -6,8 +6,9 @@ using UnityEngine.UI;
 public class SignUpUIManager : MonoBehaviour
 {
     [Header("Backend")]
-    public string baseUrl = "http://127.0.0.1:8000";
     public int timeoutSeconds = 15;
+
+    private string baseUrl => ApiConfig.BaseUrl;
 
     [Header("Sign Up UI")]
     public InputField inputName;

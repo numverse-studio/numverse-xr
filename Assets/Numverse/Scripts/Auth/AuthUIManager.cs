@@ -15,11 +15,10 @@ using UnityEngine.SceneManagement;    // (solo si necesitas algo puntual, no lo 
 public class AuthUIManager : MonoBehaviour
 {
     [Header("Backend")]
-    [Tooltip("URL base de tu FastAPI (sin / al final). Ej: https://xxxx.ngrok-free.app")]
-    public string baseUrl = "http://127.0.0.1:8000";
-
     [Tooltip("Timeout de requests en segundos")]
     public int timeoutSeconds = 15;
+
+    private string baseUrl => ApiConfig.BaseUrl;
 
     [Header("Login UI")]
     public InputField inputEmail;

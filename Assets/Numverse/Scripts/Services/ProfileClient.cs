@@ -9,7 +9,7 @@ public class ProfileDTO
     public string user_id;
     public string avatar;  // "boy" | "girl"
     public int grade;      // 1 | 2 | 3
-    // El backend también retorna topics_enabled, pero no es obligatorio mapearlo aquí
+    // El backend tambiï¿½n retorna topics_enabled, pero no es obligatorio mapearlo aquï¿½
 }
 
 [Serializable]
@@ -21,8 +21,7 @@ public class NeedsSetupDTO
 
 public static class ProfileClient
 {
-    // Ajusta esto en runtime desde SelectionController o AuthUIManager
-    public static string BaseUrl = "http://127.0.0.1:8000";
+    public static string BaseUrl = ApiConfig.BaseUrl;
 
     private static string Url(string path)
     {

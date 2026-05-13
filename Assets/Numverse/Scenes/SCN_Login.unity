@@ -2656,11 +2656,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0397aa566025744a8e502aae7a74f1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseUrl: https://numverse-backend-ebt6mx454q-uc.a.run.app
+  baseUrl: https://numverse-backend-319335222112.us-central1.run.app
   timeoutSeconds: 40
-
-  inputEmail: {fileID: 2118367938}
-  inputPassword: {fileID: 537275193}
+  inputEmail: {fileID: 0}
+  inputPassword: {fileID: 0}
   txtStatus: {fileID: 0}
 --- !u!1 &1485127286
 GameObject:
