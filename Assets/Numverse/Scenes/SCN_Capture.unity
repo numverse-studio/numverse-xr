@@ -2496,13 +2496,12 @@ MonoBehaviour:
   btnCapturar: {fileID: 273123348}
   btnEnviarIA: {fileID: 351671219}
   debugText: {fileID: 1098321531}
-  baseUrl: https://numverse-backend-319335222112.us-central1.run.app
   timeoutSeconds: 40
-  captureAudioSource: {fileID: 0}
-  captureShutterClip: {fileID: 0}
-  cameraFlash: {fileID: 0}
-  guidePulse: {fileID: 0}
-  captureOutro: {fileID: 0}
+  captureAudioSource: {fileID: 1123461213}
+  captureShutterClip: {fileID: 8300000, guid: 659d6d0e872b14f4aaf11c5d6c103594, type: 3}
+  cameraFlash: {fileID: 309095277}
+  guidePulse: {fileID: 124518410}
+  captureOutro: {fileID: 980443249}
 --- !u!82 &1123461213
 AudioSource:
   m_ObjectHideFlags: 0
@@ -2513,7 +2512,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
+  m_audioClip: {fileID: 8300000, guid: 659d6d0e872b14f4aaf11c5d6c103594, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.7
   m_Pitch: 1

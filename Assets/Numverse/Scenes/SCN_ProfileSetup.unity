@@ -2333,7 +2333,7 @@ MonoBehaviour:
   grade2: {fileID: 1509293591}
   grade3: {fileID: 1082152853}
   btnContinue: {fileID: 172176593}
-  nextSceneName: SCN_Board
+  nextSceneName: SCN_Capture
 --- !u!1 &1295259406
 GameObject:
   m_ObjectHideFlags: 0
