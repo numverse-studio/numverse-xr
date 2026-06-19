@@ -20,6 +20,9 @@ public class BoardOnboardingManager : MonoBehaviour
     [Tooltip("Tiempo para guiar la mirada hacia la pizarra.")]
     public float focusBoardDuration = 5.0f;
 
+    [Tooltip("Tiempo para guiar la mirada hacia el panel derecho de pasos IA.")]
+    public float focusAssistantPanelDuration = 4.0f;
+
     [Tooltip("Tiempo que permanece el mensaje correcto antes de mostrar explicación.")]
     public float afterCorrectDelay = 2.0f;
 
@@ -27,14 +30,33 @@ public class BoardOnboardingManager : MonoBehaviour
     [Tooltip("Canvas completo que existe solo durante el onboarding.")]
     public GameObject onboardingGuideRoot;
 
-    [Tooltip("Fader del canvas temporal de onboarding.")]
+    [Tooltip("Fader del canvas temporal completo de onboarding.")]
     public CanvasGroupFader onboardingGuideFader;
 
+    [Tooltip("Fader SOLO del fondo oscuro del Canvas_OnboardingGuide. Asignar Panel_BackdropDimmer.")]
+    public CanvasGroupFader onboardingBackdropFader;
+
     [Tooltip("Tiempo de fade al cerrar el onboarding.")]
-    public float onboardingGuideFadeOutDuration = 0.25f;
+    public float onboardingGuideFadeOutDuration = 0.45f;
 
     [Tooltip("Pequeña espera para evitar que el mismo click/gatillo de Comenzar dibuje en la pizarra.")]
     public float inputReleaseDelayAfterStart = 0.15f;
+
+    [Header("Intensidad del oscuro por paso")]
+    [Range(0f, 1f)] public float backdropAlphaArrival = 0.45f;
+    [Range(0f, 1f)] public float backdropAlphaFocusExercise = 0.38f;
+    [Range(0f, 1f)] public float backdropAlphaFocusBoard = 0.22f;
+    [Range(0f, 1f)] public float backdropAlphaFocusAssistantPanel = 0.22f;
+    [Range(0f, 1f)] public float backdropAlphaReadyToSolve = 0.30f;
+
+    [Range(0f, 1f)] public float rightDimmerAlphaArrival = 0.42f;
+    [Range(0f, 1f)] public float rightDimmerAlphaFocusExercise = 0.42f;
+    [Range(0f, 1f)] public float rightDimmerAlphaFocusBoard = 0.35f;
+    [Range(0f, 1f)] public float rightDimmerAlphaFocusAssistantPanel = 0.08f;
+    [Range(0f, 1f)] public float rightDimmerAlphaReadyToSolve = 0.12f;
+
+    [Tooltip("Duración de los cambios suaves entre niveles de oscuro.")]
+    public float dimmerTransitionDuration = 0.45f;
 
     [Header("Oscurecimiento del panel derecho")]
     [Tooltip("Panel oscuro temporal que cubre Canvas_Right durante el onboarding.")]
@@ -51,6 +73,7 @@ public class BoardOnboardingManager : MonoBehaviour
     [TextArea] public string msgArrival = "¡Listo! Ya traje tu ejercicio.";
     [TextArea] public string msgFocusExercise = "Primero mira tu ejercicio.";
     [TextArea] public string msgFocusBoard = "Ahora resuélvelo en la pizarra.";
+    [TextArea] public string msgFocusAssistantPanel = "Mira el panel de ayuda.";
     [TextArea] public string msgReadyToSolve = "Toca Comenzar cuando estés listo.";
     [TextArea] public string msgSolving = "Tu misión: resuelve el ejercicio.";
     [TextArea] public string msgChooseAnswer = "Elige la respuesta que encontraste.";
@@ -62,6 +85,7 @@ public class BoardOnboardingManager : MonoBehaviour
     [TextArea] public string instructionArrival = "Vamos a revisar el ejercicio que capturaste.";
     [TextArea] public string instructionFocusExercise = "Mira el panel donde aparece tu ejercicio.";
     [TextArea] public string instructionFocusBoard = "Usa la pizarra para resolverlo paso a paso.";
+    [TextArea] public string instructionFocusAssistantPanel = "Aquí aparecerán las pistas de la IA para ayudarte.";
     [TextArea] public string instructionReady = "Cuando estés listo, presiona Comenzar.";
 
     [Header("Roots / Paneles")]
@@ -107,6 +131,10 @@ public class BoardOnboardingManager : MonoBehaviour
     [Header("Highlights")]
     public UIHighlightPulse capturedExerciseHighlight;
     public UIHighlightPulse boardHighlight;
+
+    [Tooltip("Highlight del StepCard / nubesita donde la IA mostrará los pasos.")]
+    public UIHighlightPulse assistantPanelHighlight;
+
     public UIHighlightPulse doneButtonHighlight;
     public UIHighlightPulse popupHighlight;
 
@@ -186,35 +214,61 @@ public class BoardOnboardingManager : MonoBehaviour
         PrepareInitialScene();
 
         SetState(BoardOnboardingState.Arrival);
+        SetOnboardingDimmers(backdropAlphaArrival, rightDimmerAlphaArrival, true);
         SetMission(msgArrival);
         SetInstruction(instructionArrival);
         SetAssistantSpeech(msgArrival);
         yield return new WaitForSeconds(arrivalDuration);
 
         SetState(BoardOnboardingState.FocusCapturedExercise);
+        SetOnboardingDimmers(backdropAlphaFocusExercise, rightDimmerAlphaFocusExercise);
         SetMission(msgFocusExercise);
         SetInstruction(instructionFocusExercise);
         SetAssistantSpeech(msgFocusExercise);
 
+        SetActive(panelStepsRoot, false);
         SetHighlight(capturedExerciseHighlight, true);
         SetHighlight(boardHighlight, false);
+        SetHighlight(assistantPanelHighlight, false);
         yield return new WaitForSeconds(focusExerciseDuration);
 
         SetState(BoardOnboardingState.FocusBoard);
+        SetOnboardingDimmers(backdropAlphaFocusBoard, rightDimmerAlphaFocusBoard);
         SetMission(msgFocusBoard);
         SetInstruction(instructionFocusBoard);
         SetAssistantSpeech(msgFocusBoard);
 
         SetHighlight(capturedExerciseHighlight, false);
         SetHighlight(boardHighlight, true);
+        SetHighlight(assistantPanelHighlight, false);
         yield return new WaitForSeconds(focusBoardDuration);
 
+        SetState(BoardOnboardingState.FocusAssistantPanel);
+        SetOnboardingDimmers(backdropAlphaFocusAssistantPanel, rightDimmerAlphaFocusAssistantPanel);
+        SetMission(msgFocusAssistantPanel);
+        SetInstruction(instructionFocusAssistantPanel);
+        SetAssistantSpeech(msgFocusAssistantPanel);
+
+        SetActive(panelStepsRoot, true);
+
+        if (boardStepsUI != null)
+            boardStepsUI.ResetVisuals();
+
+        SetHighlight(capturedExerciseHighlight, false);
+        SetHighlight(boardHighlight, false);
+        SetHighlight(assistantPanelHighlight, true);
+        yield return new WaitForSeconds(focusAssistantPanelDuration);
+
         SetState(BoardOnboardingState.ReadyToSolve);
+        SetOnboardingDimmers(backdropAlphaReadyToSolve, rightDimmerAlphaReadyToSolve);
         SetMission(msgReadyToSolve);
         SetInstruction(instructionReady);
         SetAssistantSpeech(msgReadyToSolve);
 
+        SetActive(panelStepsRoot, true);
+        SetHighlight(capturedExerciseHighlight, false);
         SetHighlight(boardHighlight, false);
+        SetHighlight(assistantPanelHighlight, false);
 
         SetActive(btnStartRoot, true);
         SetButtonInteractable(btnStart, true);
@@ -230,10 +284,13 @@ public class BoardOnboardingManager : MonoBehaviour
         if (onboardingGuideFader != null)
             onboardingGuideFader.Show(instant: true);
 
+        if (onboardingBackdropFader != null)
+            onboardingBackdropFader.ShowVisual(true, backdropAlphaArrival);
+
         SetActive(rightPanelDimmerRoot, true);
 
         if (rightPanelDimmerFader != null)
-            rightPanelDimmerFader.Show(instant: true);
+            rightPanelDimmerFader.ShowVisual(true, rightDimmerAlphaArrival);
 
         SetActive(panelStepsRoot, false);
         SetActive(canvasQuizPopupRoot, false);
@@ -273,6 +330,11 @@ public class BoardOnboardingManager : MonoBehaviour
     {
         SetButtonInteractable(btnStart, false);
 
+        ClearHighlights();
+
+        if (onboardingBackdropFader != null)
+            onboardingBackdropFader.HideVisual(false);
+
         if (onboardingGuideFader != null)
         {
             onboardingGuideFader.FadeTo(
@@ -284,14 +346,7 @@ public class BoardOnboardingManager : MonoBehaviour
         }
 
         if (rightPanelDimmerFader != null)
-        {
-            rightPanelDimmerFader.FadeTo(
-                0f,
-                false,
-                false,
-                onboardingGuideFadeOutDuration
-            );
-        }
+            rightPanelDimmerFader.HideVisual(false);
 
         yield return new WaitForSeconds(onboardingGuideFadeOutDuration);
 
@@ -489,6 +544,28 @@ public class BoardOnboardingManager : MonoBehaviour
         }
     }
 
+    void SetOnboardingDimmers(float backdropAlpha, float rightAlpha, bool instant = false)
+    {
+        backdropAlpha = Mathf.Clamp01(backdropAlpha);
+        rightAlpha = Mathf.Clamp01(rightAlpha);
+
+        if (onboardingBackdropFader != null)
+        {
+            if (instant)
+                onboardingBackdropFader.ShowVisual(true, backdropAlpha);
+            else
+                onboardingBackdropFader.FadeVisualTo(backdropAlpha, dimmerTransitionDuration);
+        }
+
+        if (rightPanelDimmerFader != null)
+        {
+            if (instant)
+                rightPanelDimmerFader.ShowVisual(true, rightAlpha);
+            else
+                rightPanelDimmerFader.FadeVisualTo(rightAlpha, dimmerTransitionDuration);
+        }
+    }
+
     void SetState(BoardOnboardingState newState)
     {
         currentState = newState;
@@ -544,6 +621,7 @@ public class BoardOnboardingManager : MonoBehaviour
     {
         SetHighlight(capturedExerciseHighlight, false);
         SetHighlight(boardHighlight, false);
+        SetHighlight(assistantPanelHighlight, false);
         SetHighlight(doneButtonHighlight, false);
         SetHighlight(popupHighlight, false);
     }

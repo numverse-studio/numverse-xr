@@ -1383,6 +1383,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defaultDuration: 0.25
+  useEasing: 1
+  easingCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  useUnscaledTime: 0
 --- !u!1 &262380209
 GameObject:
   m_ObjectHideFlags: 0
@@ -2604,6 +2630,7 @@ GameObject:
   - component: {fileID: 609929714}
   - component: {fileID: 609929716}
   - component: {fileID: 609929717}
+  - component: {fileID: 609929718}
   m_Layer: 5
   m_Name: StepCard
   m_TagString: Untagged
@@ -2710,6 +2737,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_HorizontalFit: 0
   m_VerticalFit: 0
+--- !u!114 &609929718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609929712}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63d0fcd9072dc3940b40598cbe6aaf9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playOnEnable: 0
+  useScalePulse: 1
+  scaleMultiplier: 1.05
+  pulseSpeed: 4
+  useColorPulse: 1
+  targetGraphic: {fileID: 0}
+  highlightColor: {r: 1, g: 0.95, b: 0.2, a: 1}
 --- !u!1 &634261146
 GameObject:
   m_ObjectHideFlags: 0
@@ -5224,6 +5270,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defaultDuration: 0.25
+  useEasing: 1
+  easingCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  useUnscaledTime: 0
 --- !u!225 &1432693800
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -5925,6 +5997,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defaultDuration: 0.25
+  useEasing: 1
+  easingCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  useUnscaledTime: 0
 --- !u!225 &1619188329
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -7277,11 +7375,24 @@ MonoBehaviour:
   arrivalDuration: 6
   focusExerciseDuration: 6
   focusBoardDuration: 6
+  focusAssistantPanelDuration: 4
   afterCorrectDelay: 3
   onboardingGuideRoot: {fileID: 1432693794}
   onboardingGuideFader: {fileID: 1432693799}
+  onboardingBackdropFader: {fileID: 2038440949}
   onboardingGuideFadeOutDuration: 0.25
   inputReleaseDelayAfterStart: 0.15
+  backdropAlphaArrival: 0.45
+  backdropAlphaFocusExercise: 0.38
+  backdropAlphaFocusBoard: 0.22
+  backdropAlphaFocusAssistantPanel: 0.22
+  backdropAlphaReadyToSolve: 0.3
+  rightDimmerAlphaArrival: 0.42
+  rightDimmerAlphaFocusExercise: 0.42
+  rightDimmerAlphaFocusBoard: 0.35
+  rightDimmerAlphaFocusAssistantPanel: 0.08
+  rightDimmerAlphaReadyToSolve: 0.12
+  dimmerTransitionDuration: 0.45
   rightPanelDimmerRoot: {fileID: 247272037}
   rightPanelDimmerFader: {fileID: 0}
   txtMission: {fileID: 1522688300}
@@ -7290,6 +7401,7 @@ MonoBehaviour:
   msgArrival: "\xA1Listo! Ya traje tu ejercicio."
   msgFocusExercise: '<<--- Mira tu ejercicio al lado izquierdo           '
   msgFocusBoard: "Ahora resu\xE9lvelo en la pizarra."
+  msgFocusAssistantPanel: Mira el panel de ayuda.
   msgReadyToSolve: "Toca Comenzar cuando est\xE9s listo."
   msgSolving: "Tu misi\xF3n: resuelve el ejercicio."
   msgChooseAnswer: Elige la respuesta que encontraste.
@@ -7299,6 +7411,8 @@ MonoBehaviour:
   instructionArrival: Vamos a revisar el ejercicio que capturaste.
   instructionFocusExercise: <---
   instructionFocusBoard: Usa la pizarra para resolverlo paso a paso.
+  instructionFocusAssistantPanel: "Aqu\xED aparecer\xE1n las pistas de la IA para
+    ayudarte."
   instructionReady: "Cuando est\xE9s listo, presiona Comenzar."
   panelStepsRoot: {fileID: 74015898}
   boardStepsUI: {fileID: 74015900}
@@ -7315,6 +7429,7 @@ MonoBehaviour:
   pencilDrawer: {fileID: 0}
   capturedExerciseHighlight: {fileID: 952566780}
   boardHighlight: {fileID: 2441709050399526967}
+  assistantPanelHighlight: {fileID: 609929718}
   doneButtonHighlight: {fileID: 0}
   popupHighlight: {fileID: 0}
   dimDuringIntro: []
@@ -7641,6 +7756,8 @@ GameObject:
   - component: {fileID: 2038440946}
   - component: {fileID: 2038440948}
   - component: {fileID: 2038440947}
+  - component: {fileID: 2038440950}
+  - component: {fileID: 2038440949}
   m_Layer: 5
   m_Name: Panel_BackdropDimmer
   m_TagString: Untagged
@@ -7705,6 +7822,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2038440945}
   m_CullTransparentMesh: 1
+--- !u!114 &2038440949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038440945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fca091090067f9448b3b3eb4e00e3818, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  defaultDuration: 0.35
+  useEasing: 1
+  easingCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  useUnscaledTime: 0
+--- !u!225 &2038440950
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2038440945}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2051208573
 GameObject:
   m_ObjectHideFlags: 0

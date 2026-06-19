@@ -27,5 +27,7 @@ public enum BoardOnboardingState
     FeedbackWrong,
 
     // Se muestra la explicación paso a paso
-    Explanation
+    Explanation,
+
+    FocusAssistantPanel,
 }
