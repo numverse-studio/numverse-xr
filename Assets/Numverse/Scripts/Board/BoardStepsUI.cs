@@ -5,6 +5,10 @@ using TMPro;
 
 public class BoardStepsUI : MonoBehaviour
 {
+    [Header("Inicio")]
+    [Tooltip("Si está activo, los pasos se inician automáticamente en Start(). Para SCN_Board con onboarding, debe estar desactivado.")]
+    public bool autoStart = false;
+
     [Header("Referencias de UI")]
     [Tooltip("Muestra 'Paso X de N'")]
     public TextMeshProUGUI txtStepNumber;
@@ -13,8 +17,8 @@ public class BoardStepsUI : MonoBehaviour
     public TextMeshProUGUI txtStepBody;
 
     [Header("Dots de paginación")]
-    public Transform dotsRoot;          // objeto Dots
-    public GameObject dotPrefab;        // hijo Dot
+    public Transform dotsRoot;
+    public GameObject dotPrefab;
     public Color dotInactiveColor = new Color(1f, 1f, 1f, 0.35f);
     public Color dotActiveColor = Color.white;
     public float activeDotScale = 1.4f;
@@ -30,16 +34,96 @@ public class BoardStepsUI : MonoBehaviour
     private string[] _steps;
     private int _currentIndex;
     private Coroutine _typingCo;
+    private bool _initialized;
 
     void Awake()
     {
-        if (btnPrev) btnPrev.onClick.AddListener(OnPrevClicked);
-        if (btnNext) btnNext.onClick.AddListener(OnNextClicked);
+        if (btnPrev != null)
+            btnPrev.onClick.AddListener(OnPrevClicked);
+
+        if (btnNext != null)
+            btnNext.onClick.AddListener(OnNextClicked);
     }
 
     void Start()
     {
-        // Obtener pasos desde GameState
+        if (autoStart)
+            InitializeAndPlayFromStart();
+        else
+            ResetVisuals();
+    }
+
+    void OnDisable()
+    {
+        StopTyping();
+    }
+
+    void OnDestroy()
+    {
+        if (btnPrev != null)
+            btnPrev.onClick.RemoveListener(OnPrevClicked);
+
+        if (btnNext != null)
+            btnNext.onClick.RemoveListener(OnNextClicked);
+    }
+
+    // --------------------------------------------------------------------
+    // API pública para que BoardOnboardingManager controle cuándo iniciar
+    // --------------------------------------------------------------------
+
+    public void InitializeAndPlayFromStart()
+    {
+        LoadStepsFromGameState();
+
+        BuildDots();
+
+        _currentIndex = 0;
+        _initialized = true;
+
+        ShowStep(_currentIndex, instant: false);
+
+        Debug.Log("[BoardStepsUI] Pasos inicializados desde el inicio.");
+    }
+
+    public void ResetVisuals()
+    {
+        StopTyping();
+
+        _initialized = false;
+        _currentIndex = 0;
+
+        if (txtStepNumber != null)
+            txtStepNumber.text = "";
+
+        if (txtStepBody != null)
+            txtStepBody.text = "";
+
+        if (btnPrev != null)
+            btnPrev.interactable = false;
+
+        if (btnNext != null)
+            btnNext.interactable = false;
+
+        ClearDots();
+    }
+
+    public void ReplayCurrentStep()
+    {
+        if (!_initialized)
+        {
+            InitializeAndPlayFromStart();
+            return;
+        }
+
+        ShowStep(_currentIndex, instant: false);
+    }
+
+    // --------------------------------------------------------------------
+    // Carga de datos
+    // --------------------------------------------------------------------
+
+    void LoadStepsFromGameState()
+    {
         if (GameState.I != null && GameState.I.aiSteps != null && GameState.I.aiSteps.Length > 0)
         {
             _steps = GameState.I.aiSteps;
@@ -51,45 +135,49 @@ public class BoardStepsUI : MonoBehaviour
                 "No tengo pasos para este ejercicio todavía. Intenta volver a capturar el problema."
             };
         }
-
-        BuildDots();
-        _currentIndex = 0;
-        ShowStep(_currentIndex, instant: false);
     }
 
-    void OnDestroy()
-    {
-        if (btnPrev) btnPrev.onClick.RemoveListener(OnPrevClicked);
-        if (btnNext) btnNext.onClick.RemoveListener(OnNextClicked);
-    }
-
-    // --------- UI PRINCIPAL ---------
+    // --------------------------------------------------------------------
+    // UI principal
+    // --------------------------------------------------------------------
 
     void BuildDots()
     {
-        if (!dotsRoot || !dotPrefab) return;
+        if (dotsRoot == null || dotPrefab == null)
+            return;
 
-        // Limpiar dots anteriores
-        for (int i = dotsRoot.childCount - 1; i >= 0; i--)
-        {
-            Destroy(dotsRoot.GetChild(i).gameObject);
-        }
+        ClearDots();
 
-        // Crear uno por paso
+        if (_steps == null)
+            return;
+
         for (int i = 0; i < _steps.Length; i++)
         {
             Instantiate(dotPrefab, dotsRoot);
+        }
+
+        UpdateDots();
+    }
+
+    void ClearDots()
+    {
+        if (dotsRoot == null)
+            return;
+
+        for (int i = dotsRoot.childCount - 1; i >= 0; i--)
+        {
+            Destroy(dotsRoot.GetChild(i).gameObject);
         }
     }
 
     void ShowStep(int index, bool instant)
     {
-        if (_steps == null || _steps.Length == 0) return;
+        if (_steps == null || _steps.Length == 0)
+            return;
 
         _currentIndex = Mathf.Clamp(index, 0, _steps.Length - 1);
 
-        // Actualizar texto de cabecera
-        if (txtStepNumber)
+        if (txtStepNumber != null)
         {
             if (_steps.Length == 1)
                 txtStepNumber.text = "Paso único";
@@ -97,66 +185,121 @@ public class BoardStepsUI : MonoBehaviour
                 txtStepNumber.text = $"Paso {_currentIndex + 1} de {_steps.Length}";
         }
 
-        // Actualizar cuerpo (con animación)
-        if (txtStepBody)
+        if (txtStepBody != null)
         {
-            if (_typingCo != null) StopCoroutine(_typingCo);
+            StopTyping();
             _typingCo = StartCoroutine(TypeTextCoroutine(_steps[_currentIndex], instant));
         }
 
-        // Actualizar dots
         UpdateDots();
-
-        // Habilitar / deshabilitar botones
-        if (btnPrev) btnPrev.interactable = (_currentIndex > 0);
-        if (btnNext) btnNext.interactable = (_currentIndex < _steps.Length - 1);
+        UpdateButtons();
     }
 
     IEnumerator TypeTextCoroutine(string fullText, bool instant)
     {
-        if (instant || charsPerSecond <= 0f)
+        if (txtStepBody == null)
+            yield break;
+
+        if (string.IsNullOrEmpty(fullText))
         {
-            txtStepBody.text = fullText;
+            txtStepBody.text = "";
             yield break;
         }
 
-        txtStepBody.text = string.Empty;
+        if (instant || charsPerSecond <= 0f)
+        {
+            txtStepBody.text = fullText;
+            txtStepBody.ForceMeshUpdate();
+            yield break;
+        }
+
+        txtStepBody.text = "";
+        txtStepBody.ForceMeshUpdate();
+
         float delay = 1f / charsPerSecond;
 
         for (int i = 0; i < fullText.Length; i++)
         {
-            txtStepBody.text += fullText[i];
+            txtStepBody.text = fullText.Substring(0, i + 1);
+            txtStepBody.ForceMeshUpdate();
+
             yield return new WaitForSeconds(delay);
+        }
+
+        txtStepBody.text = fullText;
+        txtStepBody.ForceMeshUpdate();
+
+        _typingCo = null;
+    }
+
+    void StopTyping()
+    {
+        if (_typingCo != null)
+        {
+            StopCoroutine(_typingCo);
+            _typingCo = null;
         }
     }
 
     void UpdateDots()
     {
-        if (!dotsRoot) return;
+        if (dotsRoot == null)
+            return;
 
         for (int i = 0; i < dotsRoot.childCount; i++)
         {
-            var dot = dotsRoot.GetChild(i);
-            var img = dot.GetComponent<Image>();
-            if (!img) continue;
+            Transform dot = dotsRoot.GetChild(i);
+            Image img = dot.GetComponent<Image>();
+
+            if (img == null)
+                continue;
 
             bool isActive = (i == _currentIndex);
+
             img.color = isActive ? dotActiveColor : dotInactiveColor;
             dot.localScale = isActive ? Vector3.one * activeDotScale : Vector3.one;
         }
     }
 
-    // --------- EVENTOS DE BOTONES ---------
+    void UpdateButtons()
+    {
+        if (_steps == null || _steps.Length == 0)
+        {
+            if (btnPrev != null) btnPrev.interactable = false;
+            if (btnNext != null) btnNext.interactable = false;
+            return;
+        }
+
+        if (btnPrev != null)
+            btnPrev.interactable = (_currentIndex > 0);
+
+        if (btnNext != null)
+            btnNext.interactable = (_currentIndex < _steps.Length - 1);
+    }
+
+    // --------------------------------------------------------------------
+    // Eventos de botones
+    // --------------------------------------------------------------------
 
     void OnPrevClicked()
     {
-        if (_currentIndex <= 0) return;
+        if (!_initialized)
+            InitializeAndPlayFromStart();
+
+        if (_currentIndex <= 0)
+            return;
+
         ShowStep(_currentIndex - 1, instant: false);
     }
 
     void OnNextClicked()
     {
-        if (_currentIndex >= _steps.Length - 1) return;
+        if (!_initialized)
+            InitializeAndPlayFromStart();
+
+        if (_steps == null || _currentIndex >= _steps.Length - 1)
+            return;
+
         ShowStep(_currentIndex + 1, instant: false);
     }
 }
