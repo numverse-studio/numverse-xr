@@ -17,154 +17,21 @@ AnimationClip:
   m_PositionCurves: []
   m_ScaleCurves: []
   m_FloatCurves: []
-  m_PPtrCurves:
-  - serializedVersion: 2
-    curve:
-    - time: 0
-      value: {fileID: 21300000, guid: 42e818bdd1ae44c4c8d303ff0933486e, type: 3}
-    - time: 0.083333336
-      value: {fileID: 21300000, guid: ccbb50b646ff04ad58f90d385bc37ad9, type: 3}
-    - time: 0.16666667
-      value: {fileID: 21300000, guid: 5f62865f3a5bc4b549e5a34b010987e4, type: 3}
-    - time: 0.25
-      value: {fileID: 21300000, guid: 0ac280630580440f88f3daec5d1cbb46, type: 3}
-    - time: 0.33333334
-      value: {fileID: 21300000, guid: a21c4fc841f9b47f0b07e375f572adc2, type: 3}
-    - time: 0.41666666
-      value: {fileID: 21300000, guid: b281c60a2bb0e4025abe38dfdc5f6212, type: 3}
-    - time: 0.5
-      value: {fileID: 21300000, guid: c5758dfa428614deaac5596e52ca10f7, type: 3}
-    - time: 0.5833333
-      value: {fileID: 21300000, guid: 4c82d38ccc003410085264cc29ea127f, type: 3}
-    - time: 0.6666667
-      value: {fileID: 21300000, guid: ba1ff00ca4f9348d3a9c96835e9e04d2, type: 3}
-    - time: 0.75
-      value: {fileID: 21300000, guid: 9de16b4e52cb3453b8167299814fedaf, type: 3}
-    - time: 0.8333333
-      value: {fileID: 21300000, guid: 1160a549b321644b6a810e951097e285, type: 3}
-    - time: 0.9166667
-      value: {fileID: 21300000, guid: b5a50a102528b44baa5a9cfaf1af8746, type: 3}
-    - time: 1
-      value: {fileID: 21300000, guid: 25c23d42e09b94e6ca169b3eaf505500, type: 3}
-    - time: 1.0833334
-      value: {fileID: 21300000, guid: ae945ffad652447c69266c1259d6f6f9, type: 3}
-    - time: 1.1666666
-      value: {fileID: 21300000, guid: f2e766b4c1c004607987c78aecf256dc, type: 3}
-    - time: 1.25
-      value: {fileID: 21300000, guid: c379ac5371dbb4b15bc524b1ace5cdf6, type: 3}
-    - time: 1.3333334
-      value: {fileID: 21300000, guid: d6dabac77543c43409a5b3ce1ac638b5, type: 3}
-    - time: 1.4166666
-      value: {fileID: 21300000, guid: 7684977db06fd4d869030ec3b3b361bd, type: 3}
-    - time: 1.5
-      value: {fileID: 21300000, guid: c367f050b3888416eb2b978edd4c2a5d, type: 3}
-    - time: 1.5833334
-      value: {fileID: 21300000, guid: a561eb7c148d44a1b82d83085e993335, type: 3}
-    - time: 1.6666666
-      value: {fileID: 21300000, guid: cef95d0beaf184fb1a6b1b139768e1cd, type: 3}
-    - time: 1.75
-      value: {fileID: 21300000, guid: e51007e84d4624928bb1f8f8a3126e60, type: 3}
-    - time: 1.8333334
-      value: {fileID: 21300000, guid: e96b06d8ddcc84730b90c2b9ff72b867, type: 3}
-    - time: 1.9166666
-      value: {fileID: 21300000, guid: 50f960376371d48bba082e48eb6e2006, type: 3}
-    - time: 2
-      value: {fileID: 21300000, guid: 8216e2ac6d9844aff9a1c870be249b61, type: 3}
-    - time: 2.0833333
-      value: {fileID: 21300000, guid: e8c8f74bdcd1c48d3a5e1f4d9d86d95d, type: 3}
-    - time: 2.1666667
-      value: {fileID: 21300000, guid: 7f4d3d89bcaf24507978c4cdc5c8390b, type: 3}
-    - time: 2.25
-      value: {fileID: 21300000, guid: 8d2ac67ada8374833b0a815c2536907b, type: 3}
-    - time: 2.3333333
-      value: {fileID: 21300000, guid: 342e63d4dec1f478eabcc9a949506da0, type: 3}
-    - time: 2.4166667
-      value: {fileID: 21300000, guid: 62ec8637fb9654eddba80d4910b4c679, type: 3}
-    - time: 2.5
-      value: {fileID: 21300000, guid: 8633afddb86a64fa1b0b7ecf28d988fe, type: 3}
-    - time: 2.5833333
-      value: {fileID: 21300000, guid: 86b01451e3bf446afa60f6d05243b263, type: 3}
-    - time: 2.6666667
-      value: {fileID: 21300000, guid: c5845514fef59491ca88a25a9c8836a3, type: 3}
-    - time: 2.75
-      value: {fileID: 21300000, guid: 5482941e3baf94e10a04a62400c31017, type: 3}
-    - time: 2.8333333
-      value: {fileID: 21300000, guid: 1901742e6bab645d18372d20a613e109, type: 3}
-    - time: 2.9166667
-      value: {fileID: 21300000, guid: daea1497d197c4fcab0bed0fd8858f40, type: 3}
-    - time: 3
-      value: {fileID: 21300000, guid: dbb452e64f5a34d83a36b1c1626470d7, type: 3}
-    - time: 3.0833333
-      value: {fileID: 21300000, guid: 6ecec2653bc374759b39dc6aafb19d61, type: 3}
-    - time: 3.1666667
-      value: {fileID: 21300000, guid: e53afee07fe724b25ab725ffffe1525c, type: 3}
-    attribute: m_Sprite
-    path: 
-    classID: 212
-    script: {fileID: 0}
-    flags: 2
+  m_PPtrCurves: []
   m_SampleRate: 12
   m_WrapMode: 0
   m_Bounds:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0, y: 0, z: 0}
   m_ClipBindingConstant:
-    genericBindings:
-    - serializedVersion: 2
-      path: 0
-      attribute: 0
-      script: {fileID: 0}
-      typeID: 212
-      customType: 23
-      isPPtrCurve: 1
-      isIntCurve: 0
-      isSerializeReferenceCurve: 0
-    pptrCurveMapping:
-    - {fileID: 21300000, guid: 42e818bdd1ae44c4c8d303ff0933486e, type: 3}
-    - {fileID: 21300000, guid: ccbb50b646ff04ad58f90d385bc37ad9, type: 3}
-    - {fileID: 21300000, guid: 5f62865f3a5bc4b549e5a34b010987e4, type: 3}
-    - {fileID: 21300000, guid: 0ac280630580440f88f3daec5d1cbb46, type: 3}
-    - {fileID: 21300000, guid: a21c4fc841f9b47f0b07e375f572adc2, type: 3}
-    - {fileID: 21300000, guid: b281c60a2bb0e4025abe38dfdc5f6212, type: 3}
-    - {fileID: 21300000, guid: c5758dfa428614deaac5596e52ca10f7, type: 3}
-    - {fileID: 21300000, guid: 4c82d38ccc003410085264cc29ea127f, type: 3}
-    - {fileID: 21300000, guid: ba1ff00ca4f9348d3a9c96835e9e04d2, type: 3}
-    - {fileID: 21300000, guid: 9de16b4e52cb3453b8167299814fedaf, type: 3}
-    - {fileID: 21300000, guid: 1160a549b321644b6a810e951097e285, type: 3}
-    - {fileID: 21300000, guid: b5a50a102528b44baa5a9cfaf1af8746, type: 3}
-    - {fileID: 21300000, guid: 25c23d42e09b94e6ca169b3eaf505500, type: 3}
-    - {fileID: 21300000, guid: ae945ffad652447c69266c1259d6f6f9, type: 3}
-    - {fileID: 21300000, guid: f2e766b4c1c004607987c78aecf256dc, type: 3}
-    - {fileID: 21300000, guid: c379ac5371dbb4b15bc524b1ace5cdf6, type: 3}
-    - {fileID: 21300000, guid: d6dabac77543c43409a5b3ce1ac638b5, type: 3}
-    - {fileID: 21300000, guid: 7684977db06fd4d869030ec3b3b361bd, type: 3}
-    - {fileID: 21300000, guid: c367f050b3888416eb2b978edd4c2a5d, type: 3}
-    - {fileID: 21300000, guid: a561eb7c148d44a1b82d83085e993335, type: 3}
-    - {fileID: 21300000, guid: cef95d0beaf184fb1a6b1b139768e1cd, type: 3}
-    - {fileID: 21300000, guid: e51007e84d4624928bb1f8f8a3126e60, type: 3}
-    - {fileID: 21300000, guid: e96b06d8ddcc84730b90c2b9ff72b867, type: 3}
-    - {fileID: 21300000, guid: 50f960376371d48bba082e48eb6e2006, type: 3}
-    - {fileID: 21300000, guid: 8216e2ac6d9844aff9a1c870be249b61, type: 3}
-    - {fileID: 21300000, guid: e8c8f74bdcd1c48d3a5e1f4d9d86d95d, type: 3}
-    - {fileID: 21300000, guid: 7f4d3d89bcaf24507978c4cdc5c8390b, type: 3}
-    - {fileID: 21300000, guid: 8d2ac67ada8374833b0a815c2536907b, type: 3}
-    - {fileID: 21300000, guid: 342e63d4dec1f478eabcc9a949506da0, type: 3}
-    - {fileID: 21300000, guid: 62ec8637fb9654eddba80d4910b4c679, type: 3}
-    - {fileID: 21300000, guid: 8633afddb86a64fa1b0b7ecf28d988fe, type: 3}
-    - {fileID: 21300000, guid: 86b01451e3bf446afa60f6d05243b263, type: 3}
-    - {fileID: 21300000, guid: c5845514fef59491ca88a25a9c8836a3, type: 3}
-    - {fileID: 21300000, guid: 5482941e3baf94e10a04a62400c31017, type: 3}
-    - {fileID: 21300000, guid: 1901742e6bab645d18372d20a613e109, type: 3}
-    - {fileID: 21300000, guid: daea1497d197c4fcab0bed0fd8858f40, type: 3}
-    - {fileID: 21300000, guid: dbb452e64f5a34d83a36b1c1626470d7, type: 3}
-    - {fileID: 21300000, guid: 6ecec2653bc374759b39dc6aafb19d61, type: 3}
-    - {fileID: 21300000, guid: e53afee07fe724b25ab725ffffe1525c, type: 3}
+    genericBindings: []
+    pptrCurveMapping: []
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 3.25
+    m_StopTime: 1
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

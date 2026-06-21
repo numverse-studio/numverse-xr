@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System;
@@ -40,6 +40,18 @@ public class AlternativesPanel : MonoBehaviour
         "No te rindas\n¡Prueba otra opción!"
     };
 
+    [Header("Audio")]
+    [Tooltip("AudioSource que reproduce los efectos. Si lo dejas vacío, se añade/usa uno en este mismo objeto automáticamente.")]
+    public AudioSource audioSource;
+    [Tooltip("Sonido al acertar. Arrastra Audio/Board/CorrectAnswer.")]
+    public AudioClip correctClip;
+    [Tooltip("Sonido al fallar. Arrastra Audio/Board/IncorrectAnswer.")]
+    public AudioClip errorClip;
+
+    [Header("Confetti FX")]
+    [Tooltip("Objeto con el ParticleSystem de confeti (instancia de PS_Confetti). Se activa y se reproduce al acertar.")]
+    public GameObject confettiObject;
+
     public event Action CorrectAnswerSelected;
     public event Action<int> WrongAnswerSelected;
     public event Action PanelClosed;
@@ -49,6 +61,8 @@ public class AlternativesPanel : MonoBehaviour
     bool _answeredCorrectly;
     bool _canClose;
 
+    ParticleSystem _confettiPS;
+
     Coroutine _unlockCloseCoroutine;
 
     void Awake()
@@ -57,6 +71,8 @@ public class AlternativesPanel : MonoBehaviour
             panelRoot = gameObject;
 
         AutoFillLabels();
+
+        SetupFeedbackFX();
 
         for (int i = 0; i < choiceButtons.Length; i++)
         {
@@ -107,6 +123,23 @@ public class AlternativesPanel : MonoBehaviour
         }
     }
 
+    // Prepara el AudioSource y cachea el ParticleSystem del confeti.
+    void SetupFeedbackFX()
+    {
+        // Si no se asignó un AudioSource en el Inspector, usa el de este objeto o crea uno.
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
+
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f; // Sonido 2D (UI): siempre audible, sin depender de la posición.
+
+        if (confettiObject != null)
+            _confettiPS = confettiObject.GetComponent<ParticleSystem>();
+    }
+
     public void Show()
     {
         Debug.Log("[AlternativesPanel] Show() llamado.");
@@ -146,6 +179,8 @@ public class AlternativesPanel : MonoBehaviour
     void HideInstantWithoutNotify()
     {
         _canClose = false;
+
+        StopConfetti();
 
         if (_unlockCloseCoroutine != null)
         {
@@ -237,6 +272,10 @@ public class AlternativesPanel : MonoBehaviour
         {
             _answeredCorrectly = true;
 
+            // Sonido de éxito + confeti (igual que en el modo offline).
+            PlayClip(correctClip);
+            PlayConfetti();
+
             if (txtFeedback != null)
                 txtFeedback.text = successMessage;
 
@@ -253,6 +292,9 @@ public class AlternativesPanel : MonoBehaviour
         }
         else
         {
+            // Sonido de error (igual que en el modo offline).
+            PlayClip(errorClip);
+
             if (index >= 0 && index < choiceButtons.Length && choiceButtons[index] != null)
                 choiceButtons[index].interactable = false;
 
@@ -264,5 +306,46 @@ public class AlternativesPanel : MonoBehaviour
 
             WrongAnswerSelected?.Invoke(index);
         }
+    }
+
+    // Reproduce un clip puntual si está asignado.
+    void PlayClip(AudioClip clip)
+    {
+        if (clip == null || audioSource == null)
+            return;
+
+        audioSource.PlayOneShot(clip);
+
+        // Ducking: baja la música de fondo mientras dura el efecto.
+        if (BackgroundMusic.I != null)
+            BackgroundMusic.I.Duck(clip.length);
+    }
+
+    // Activa y reproduce el confeti desde cero (igual que OfflineModeManager.PlayConfetti).
+    void PlayConfetti()
+    {
+        if (confettiObject == null)
+            return;
+
+        if (!confettiObject.activeSelf)
+            confettiObject.SetActive(true);
+
+        if (_confettiPS == null)
+            _confettiPS = confettiObject.GetComponent<ParticleSystem>();
+
+        if (_confettiPS != null)
+        {
+            _confettiPS.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _confettiPS.Clear(true);
+            _confettiPS.time = 0f;
+            _confettiPS.Play(true);
+        }
+    }
+
+    // Detiene el confeti al cerrar el popup para que no quede colgado.
+    void StopConfetti()
+    {
+        if (_confettiPS != null)
+            _confettiPS.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 }

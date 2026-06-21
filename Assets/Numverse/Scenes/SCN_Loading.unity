@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 34572344}
   - component: {fileID: 34572343}
   - component: {fileID: 34572345}
+  - component: {fileID: 923847123}
   m_Layer: 5
   m_Name: CARGANDO
   m_TagString: Untagged
@@ -467,6 +468,7 @@ GameObject:
   - component: {fileID: 1942495078}
   - component: {fileID: 1942495077}
   - component: {fileID: 1942495081}
+  - component: {fileID: 923847124}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -570,6 +572,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19dcea814ab0af04ea65a375181e0b42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &923847123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34572341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dc4423a723f42ed8d7750f862d0d4b0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  label: {fileID: 34572343}
+  baseMessage: Un momento, se está cargando el ejercicio
+  animateDots: 1
+  maxDots: 4
+  dotsInterval: 0.35
+  decoration: 1
+  symbolCount: 7
+  symbolInterval: 0.12
+  waveLetters: 1
+  waveAmplitude: 8
+  waveSpeed: 4
+  wavePhasePerChar: 0.4
+--- !u!114 &923847124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942495076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe7a1a9a1d4c4cc1931d675eca4b3fdd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  count: 28
+  starRatio: 0.5
+  numberFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  minSpeed: 60
+  maxSpeed: 160
+  starSpin: 90
+  minSize: 40
+  maxSize: 90
+  colorSpeed: 0.35
+  saturation: 0.85
+  brightness: 1
+  alpha: 0.9
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
