@@ -39,8 +39,8 @@ public class GameState : MonoBehaviour
     [Tooltip("Ecuación limpia o enunciado principal detectado por la IA (ej: \"7 + 5\").")]
     public string exerciseEquation;
 
-    [Tooltip("Las 4 alternativas devueltas por la IA (siempre 4).")]
-    public int[] aiChoices;
+    [Tooltip("Las 4 alternativas devueltas por la IA, como texto (ej: \"37\", \"3/4\", \"triángulo\").")]
+    public string[] aiChoices;
 
     [Tooltip("Índice correcto dentro de aiChoices (0,1,2,3).")]
     public int aiCorrectIndex;

@@ -145,11 +145,22 @@ public class CaptureController : MonoBehaviour
 
         public string exercise_equation;
 
-        // NUEVO — 4 alternativas numéricas
+        // 4 alternativas como texto ("37", "3/4", "triángulo")
+        public string[] choices_text;
+
+        // Versión en enteros: solo se usa si el backend todavía no envía choices_text
         public int[] choices;
 
         // NUEVO — índice correcto (0-3)
         public int correct_index;
+
+        public string[] GetChoices()
+        {
+            if (choices_text != null && choices_text.Length == 4)
+                return choices_text;
+
+            return choices != null ? System.Array.ConvertAll(choices, c => c.ToString()) : null;
+        }
     }
 
 
@@ -212,7 +223,7 @@ public class CaptureController : MonoBehaviour
                 if (respR == null || respR.steps == null || respR.steps.Length == 0) { Log("⚠️ Respuesta vacía."); yield break; }
                 GameState.I.aiSteps = respR.steps;
                 GameState.I.exerciseEquation = respR.exercise_equation;
-                GameState.I.aiChoices = respR.choices;
+                GameState.I.aiChoices = respR.GetChoices();
                 GameState.I.aiCorrectIndex = respR.correct_index;
 
                 Debug.Log($"[CaptureController] (retry) exercise_equation: '{GameState.I.exerciseEquation}'");
@@ -255,13 +266,13 @@ public class CaptureController : MonoBehaviour
         GameState.I.exerciseEquation = resp.exercise_equation;
 
         // guadar nuevas alternativas
-        GameState.I.aiChoices = resp.choices;
+        GameState.I.aiChoices = resp.GetChoices();
         // guardar índice correcto de la alternativa
         GameState.I.aiCorrectIndex = resp.correct_index;
 
         Debug.Log($"[CaptureController] exercise_equation: '{GameState.I.exerciseEquation}'");
         Debug.Log($"[AI] eq: {resp.exercise_equation}");
-        Debug.Log($"[AI] choices: {string.Join(",", resp.choices)}  correct={resp.correct_index}");
+        Debug.Log($"[AI] choices: {string.Join(" | ", GameState.I.aiChoices ?? new string[0])}  correct={resp.correct_index}");
 
         // ✨ Animación de salida antes de ir al pizarrón
         if (captureOutro != null)

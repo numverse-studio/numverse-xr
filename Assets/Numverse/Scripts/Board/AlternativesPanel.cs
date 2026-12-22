@@ -56,7 +56,7 @@ public class AlternativesPanel : MonoBehaviour
     public event Action<int> WrongAnswerSelected;
     public event Action PanelClosed;
 
-    int[] _choices;
+    string[] _choices;
     int _correctIndex;
     bool _answeredCorrectly;
     bool _canClose;
@@ -206,7 +206,7 @@ public class AlternativesPanel : MonoBehaviour
         }
         else
         {
-            _choices = new int[] { 1, 2, 3, 4 };
+            _choices = new string[] { "1", "2", "3", "4" };
             _correctIndex = 0;
         }
 
@@ -228,7 +228,7 @@ public class AlternativesPanel : MonoBehaviour
         for (int i = 0; i < choiceButtons.Length && i < 4; i++)
         {
             if (choiceLabels != null && i < choiceLabels.Length && choiceLabels[i] != null)
-                choiceLabels[i].text = _choices[i].ToString();
+                choiceLabels[i].text = _choices[i];
 
             if (choiceButtons[i] != null)
             {
