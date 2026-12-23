@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -7,17 +7,17 @@ public class OfflineModeManager : MonoBehaviour
 {
     [Header("UI de Preguntas")]
     public TextMeshProUGUI txtStatement;
-    public Button[] optionButtons; // tamaño 4
+    public Button[] optionButtons; // tamaÃ±o 4
 
     [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip errorClip;
     public AudioClip correctClip; // opcional
 
-    [Header("Animación de texto")]
+    [Header("AnimaciÃ³n de texto")]
     public QuestionTextAnimator questionAnimator;
 
-    [Header("Animación de botones")]
+    [Header("AnimaciÃ³n de botones")]
     public ButtonPopAnimator[] optionButtonAnimators;
 
     [Header("GIFs de error")]
@@ -36,7 +36,7 @@ public class OfflineModeManager : MonoBehaviour
     [Header("Mensajes motivacionales")]
     public TextMeshProUGUI txtMotivation;
 
-    [Header("Animación final")]
+    [Header("AnimaciÃ³n final")]
     public GameObject completionAnimationObject;
 
     private List<OfflineExercise> exercises;
@@ -46,25 +46,25 @@ public class OfflineModeManager : MonoBehaviour
 
     private static readonly string[] motivationalPhrases = new[]
     {
-        "¡Muy bien por intentarlo, inténtalo otra vez!",
-        "Equivocarse es parte de aprender, tú puedes.",
-        "No te rindas, cada intento te hace más fuerte.",
-        "¡Buen esfuerzo! Prueba otra opción.",
-        "Los genios también se equivocan, sigue adelante.",
+        "Â¡Muy bien por intentarlo, intÃ©ntalo otra vez!",
+        "Equivocarse es parte de aprender, tÃº puedes.",
+        "No te rindas, cada intento te hace mÃ¡s fuerte.",
+        "Â¡Buen esfuerzo! Prueba otra opciÃ³n.",
+        "Los genios tambiÃ©n se equivocan, sigue adelante.",
         "Cada error te acerca a la respuesta correcta.",
         "Respira hondo y vuelve a intentarlo.",
-        "Tu cerebro se está ejercitando, ¡sigue así!",
-        "Estás haciendo un gran trabajo, no pares ahora.",
-        "Una más, tú puedes lograrlo.",
-        "Las mates se dominan practicando, vamos una vez más.",
-        "Confío en ti, prueba de nuevo!",
-        "¡Eso fue un buen intento!",
+        "Tu cerebro se estÃ¡ ejercitando, Â¡sigue asÃ­!",
+        "EstÃ¡s haciendo un gran trabajo, no pares ahora.",
+        "Una mÃ¡s, tÃº puedes lograrlo.",
+        "Las mates se dominan practicando, vamos una vez mÃ¡s.",
+        "ConfÃ­o en ti, prueba de nuevo!",
+        "Â¡Eso fue un buen intento!",
         "No pasa nada, fallar es avanzar.",
-        "Mira bien el problema, tú sabes hacerlo.",
+        "Mira bien el problema, tÃº sabes hacerlo.",
         "Poquito a poquito se llega lejos.",
         "Tu esfuerzo vale mucho, sigue intentando.",
-        "Aprender es como un juego, inténtalo otra vez.",
-        "¡Te está saliendo muy bien, sigue jugando!",
+        "Aprender es como un juego, intÃ©ntalo otra vez.",
+        "Â¡Te estÃ¡ saliendo muy bien, sigue jugando!",
         "Cada intento suma, vamos por la correcta."
     };
 
@@ -97,7 +97,7 @@ public class OfflineModeManager : MonoBehaviour
     {
         if (currentIndex >= exercises.Count)
         {
-            txtStatement.text = "¡Muy bien! Has completado todos los ejercicios.";
+            txtStatement.text = "Â¡Muy bien! Has completado todos los ejercicios.";
             txtStatement.gameObject.SetActive(true);
 
             foreach (var btn in optionButtons)
@@ -193,7 +193,7 @@ public class OfflineModeManager : MonoBehaviour
             isWaitingNext = true;
             currentIndex++;
 
-            // MANTENER BOTÓN VERDE 3s
+            // MANTENER BOTÃ“N VERDE 3s
             Invoke(nameof(GoToNextQuestion), nextQuestionDelay);
         }
         else

@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -6,7 +6,7 @@ using TMPro;
 public class BoardStepsUI : MonoBehaviour
 {
     [Header("Inicio")]
-    [Tooltip("Si está activo, los pasos se inician automáticamente en Start(). Para SCN_Board con onboarding, debe estar desactivado.")]
+    [Tooltip("Si estÃ¡ activo, los pasos se inician automÃ¡ticamente en Start(). Para SCN_Board con onboarding, debe estar desactivado.")]
     public bool autoStart = false;
 
     [Header("Referencias de UI")]
@@ -16,7 +16,7 @@ public class BoardStepsUI : MonoBehaviour
     [Tooltip("Texto del contenido del paso")]
     public TextMeshProUGUI txtStepBody;
 
-    [Header("Dots de paginación")]
+    [Header("Dots de paginaciÃ³n")]
     public Transform dotsRoot;
     public GameObject dotPrefab;
     public Color dotInactiveColor = new Color(1f, 1f, 1f, 0.35f);
@@ -27,8 +27,8 @@ public class BoardStepsUI : MonoBehaviour
     public Button btnPrev;
     public Button btnNext;
 
-    [Header("Animación de escritura")]
-    [Tooltip("Caracteres por segundo (0 = sin animación).")]
+    [Header("AnimaciÃ³n de escritura")]
+    [Tooltip("Caracteres por segundo (0 = sin animaciÃ³n).")]
     public float charsPerSecond = 40f;
 
     private string[] _steps;
@@ -68,7 +68,7 @@ public class BoardStepsUI : MonoBehaviour
     }
 
     // --------------------------------------------------------------------
-    // API pública para que BoardOnboardingManager controle cuándo iniciar
+    // API pÃºblica para que BoardOnboardingManager controle cuÃ¡ndo iniciar
     // --------------------------------------------------------------------
 
     public void InitializeAndPlayFromStart()
@@ -132,7 +132,7 @@ public class BoardStepsUI : MonoBehaviour
         {
             _steps = new string[]
             {
-                "No tengo pasos para este ejercicio todavía. Intenta volver a capturar el problema."
+                "No tengo pasos para este ejercicio todavÃ­a. Intenta volver a capturar el problema."
             };
         }
     }
@@ -180,7 +180,7 @@ public class BoardStepsUI : MonoBehaviour
         if (txtStepNumber != null)
         {
             if (_steps.Length == 1)
-                txtStepNumber.text = "Paso único";
+                txtStepNumber.text = "Paso Ãºnico";
             else
                 txtStepNumber.text = $"Paso {_currentIndex + 1} de {_steps.Length}";
         }
