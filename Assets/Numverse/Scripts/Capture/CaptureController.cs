@@ -33,12 +33,23 @@ public class CaptureController : MonoBehaviour
     [Header("UX Transición")]
     public UICaptureOutro captureOutro;
 
+    [Header("UX Avisos")]
+    [Tooltip("Muestra los mensajes de error al niño (UXCapture)")]
+    public CaptureUXController captureUX;
 
-
-
+    // Mensajes para el niño
+    const string MsgCameraStarting = "Estoy preparando la cámara. Espera un poquito y toca otra vez.";
+    const string MsgNoPermission = "Necesito permiso para usar la cámara. Pide ayuda a un adulto.";
+    const string MsgEnableInSettings = "Pide a un adulto que active “Cámaras del visor” en Configuración.";
+    const string MsgNoInternet = "¡Ups! No pude enviar tu foto. Revisa el internet y prueba otra vez.";
+    const string MsgServer = "¡Ups! No pude leer tu tarea. Toca “Resolver juntos” otra vez.";
+    const string MsgSession = "Tu sesión terminó. Pide a un adulto que vuelva a entrar.";
 
     Camera _cam;
     Texture2D _lastFullFrame, _lastCrop;
+    bool _cameraReady;
+    bool _sending;          // hay una captura en camino a la IA
+    string _refreshError;   // mensaje para el niño si no se pudo renovar la sesión
 
     void Start()
     {
@@ -58,7 +69,16 @@ public class CaptureController : MonoBehaviour
         btnEnviarIA.onClick.AddListener(DoSendToAI);
         btnEnviarIA.interactable = false;
 
+        Log("⏳ Esperando la cámara...");
+    }
+
+    void Update()
+    {
+        if (_cameraReady || !HeadsetCameraService.I || !HeadsetCameraService.I.IsRunning) return;
+
+        _cameraReady = true;
         Log("✅ Cámara lista.");
+        if (captureUX) captureUX.HideNotice();
     }
 
     void OnDestroy()
@@ -82,8 +102,12 @@ public class CaptureController : MonoBehaviour
     // --------------- CAPTURA -----------------
     void DoCapture()
     {
+        // La foto no puede cambiar mientras la IA está leyendo la anterior
+        if (_sending) return;
+        if (captureUX) captureUX.HideNotice();
+
         var full = HeadsetCameraService.I.CaptureFullFrame();
-        if (full == null) { Log("⏳ Espera unos segundos y vuelve a intentar."); return; }
+        if (full == null) { ShowCameraNotReady(); return; }
 
         if (_lastFullFrame) Destroy(_lastFullFrame);
         _lastFullFrame = full;
@@ -119,19 +143,48 @@ public class CaptureController : MonoBehaviour
         Log($"📸 Capturado {full.width}x{full.height} → crop {r.width}x{r.height}");
     }
 
+    void ShowCameraNotReady()
+    {
+        if (HeadsetCameraService.I.HasPermission)
+        {
+            Fail(MsgCameraStarting, "⏳ La cámara todavía no entrega imagen.");
+            return;
+        }
+
+        if (HeadsetCameraService.I.RequestPermission())
+            Fail(MsgNoPermission, "❌ Falta el permiso de cámara. Se vuelve a pedir.");
+        else
+            Fail(MsgEnableInSettings, "❌ Falta el permiso de cámara. El visor ya no muestra el diálogo.");
+    }
 
 
 
     // --------------- ENVÍO A IA -----------------
     public void DoSendToAI()
     {
+        // Dos toques seguidos no deben hacer dos llamadas a la IA
+        if (_sending) return;
+
         if (!GameState.I || !GameState.I.capturedTexture)
         {
             Log("❌ No hay captura disponible.");
             return;
         }
 
-        StartCoroutine(SendCaptureToAI());
+        StartCoroutine(SendOnce());
+    }
+
+    IEnumerator SendOnce()
+    {
+        _sending = true;
+        btnEnviarIA.interactable = false;
+        if (captureUX) captureUX.HideNotice();
+
+        yield return SendCaptureToAI();
+
+        // Solo llega aquí si no se pasó a la pizarra: se puede reintentar con la misma foto
+        _sending = false;
+        btnEnviarIA.interactable = true;
     }
 
     [System.Serializable]
@@ -170,10 +223,12 @@ public class CaptureController : MonoBehaviour
     {
         // 👇 0) Asegura token válido
         yield return EnsureValidAccessToken();
+        if (_refreshError != null) { Fail(_refreshError, "❌ No se pudo renovar la sesión."); yield break; }
+
         var token = PlayerPrefs.GetString("access_token", "");
         if (string.IsNullOrEmpty(token))
         {
-            Log("❌ Sesión inválida. Inicia sesión nuevamente.");
+            Fail(MsgSession, "❌ Sesión inválida. Inicia sesión nuevamente.");
             yield break;
         }
 
@@ -192,6 +247,7 @@ public class CaptureController : MonoBehaviour
         if (SceneFlow.I != null)
             yield return WaitTask(SceneFlow.I.PushOverlay("SCN_Loading"));
 
+        Debug.Log("[AI] Enviando captura a /ai/analyze");
         yield return req.SendWebRequest();
 
         if (SceneFlow.I != null)
@@ -202,6 +258,8 @@ public class CaptureController : MonoBehaviour
         {
             Debug.LogWarning("⚠️ 401 en /ai/analyze, intentando refresh...");
             yield return EnsureValidAccessToken(force: true);
+            if (_refreshError != null) { Fail(_refreshError, "❌ No se pudo renovar la sesión."); yield break; }
+
             token = PlayerPrefs.GetString("access_token", "");
             if (!string.IsNullOrEmpty(token))
             {
@@ -214,13 +272,13 @@ public class CaptureController : MonoBehaviour
 
                 if (retry.result != UnityWebRequest.Result.Success || retry.responseCode >= 400)
                 {
-                    Log($"❌ Error AI (retry): {retry.responseCode} {retry.error} {retry.downloadHandler.text}");
+                    Fail(MessageFor(retry), $"❌ Error AI (retry): {retry.responseCode} {retry.error} {retry.downloadHandler.text}");
                     yield break;
                 }
                 // usar retry como respuesta oficial
                 var jsonR = retry.downloadHandler.text;
-                var respR = JsonUtility.FromJson<AIResp>(jsonR);
-                if (respR == null || respR.steps == null || respR.steps.Length == 0) { Log("⚠️ Respuesta vacía."); yield break; }
+                var respR = ParseResponse(jsonR);
+                if (respR == null) { Fail(MsgServer, "⚠️ Respuesta vacía o ilegible del servidor (retry)."); yield break; }
                 GameState.I.aiSteps = respR.steps;
                 GameState.I.exerciseEquation = respR.exercise_equation;
                 GameState.I.aiChoices = respR.GetChoices();
@@ -241,22 +299,22 @@ public class CaptureController : MonoBehaviour
                 yield break;
 
             }
-            Log("❌ Refresh falló. Inicia sesión de nuevo.");
+            Fail(MsgSession, "❌ Refresh falló. Inicia sesión de nuevo.");
             yield break;
         }
 
         if (req.result != UnityWebRequest.Result.Success || req.responseCode >= 400)
         {
-            Log($"❌ Error AI: {req.responseCode} {req.error} {req.downloadHandler.text}");
+            Fail(MessageFor(req), $"❌ Error AI: {req.responseCode} {req.error} {req.downloadHandler.text}");
             yield break;
         }
 
         // 3) OK
         var json = req.downloadHandler.text;
-        var resp = JsonUtility.FromJson<AIResp>(json);
-        if (resp == null || resp.steps == null || resp.steps.Length == 0)
+        var resp = ParseResponse(json);
+        if (resp == null)
         {
-            Log("⚠️ Respuesta vacía del servidor.");
+            Fail(MsgServer, "⚠️ Respuesta vacía o ilegible del servidor.");
             yield break;
         }
 
@@ -289,6 +347,38 @@ public class CaptureController : MonoBehaviour
 
     // ===== Helpers =====
 
+    // Mensaje amigable para el niño + detalle técnico en el registro
+    void Fail(string childMessage, string logMessage)
+    {
+        Log(logMessage);
+        if (captureUX) captureUX.ShowNotice(childMessage);
+    }
+
+    static string MessageFor(UnityWebRequest req)
+    {
+        // ConnectionError: sin internet o se agotó el tiempo de espera
+        if (req.result == UnityWebRequest.Result.ConnectionError) return MsgNoInternet;
+        return req.responseCode == 401 ? MsgSession : MsgServer;
+    }
+
+    // null si la respuesta no trae pasos
+    static AIResp ParseResponse(string json)
+    {
+        var resp = ParseJson<AIResp>(json);
+        return resp != null && resp.steps != null && resp.steps.Length > 0 ? resp : null;
+    }
+
+    // null si no es JSON (por ejemplo, la página de acceso de un Wi-Fi público)
+    static T ParseJson<T>(string json) where T : class
+    {
+        try { return JsonUtility.FromJson<T>(json); }
+        catch (System.ArgumentException e)
+        {
+            Debug.LogWarning($"La respuesta no es JSON: {e.Message}");
+            return null;
+        }
+    }
+
     // Espera Tasks en coroutines (ya lo usamos antes)
     IEnumerator WaitTask(System.Threading.Tasks.Task t)
     {
@@ -297,8 +387,11 @@ public class CaptureController : MonoBehaviour
     }
 
     // Refresca el access_token si está vencido (o si force=true)
+    // Si falla, deja en _refreshError el mensaje para el niño
     IEnumerator EnsureValidAccessToken(bool force = false)
     {
+        _refreshError = null;
+
         // Si no está vencido y no forzamos, salir
         if (!force && !AuthUIManager.IsAccessTokenExpired()) yield break;
 
@@ -307,6 +400,7 @@ public class CaptureController : MonoBehaviour
         {
             Debug.LogWarning("No hay refresh_token guardado.");
             PlayerPrefs.DeleteKey("access_token");
+            _refreshError = MsgSession;
             yield break;
         }
 
@@ -325,17 +419,21 @@ public class CaptureController : MonoBehaviour
         if (req.result != UnityWebRequest.Result.Success || req.responseCode >= 400)
         {
             Debug.LogError($"Refresh error: {req.responseCode} {req.error} {req.downloadHandler.text}");
-            PlayerPrefs.DeleteKey("access_token");
+
+            // Solo se borra la sesión si el servidor la rechazó. Si no hubo internet, se puede reintentar.
+            bool rejected = req.responseCode >= 400 && req.responseCode < 500;
+            if (rejected) PlayerPrefs.DeleteKey("access_token");
+            _refreshError = rejected ? MsgSession : MessageFor(req);
             yield break;
         }
 
         // Reusar el mismo modelo del login
         var json = req.downloadHandler.text;
-        var newTok = JsonUtility.FromJson<AIRespRefresh>(json);
+        var newTok = ParseJson<AIRespRefresh>(json);
         if (newTok == null || string.IsNullOrEmpty(newTok.access_token))
         {
             Debug.LogError("Refresh parse error.");
-            PlayerPrefs.DeleteKey("access_token");
+            _refreshError = MsgServer;
             yield break;
         }
 

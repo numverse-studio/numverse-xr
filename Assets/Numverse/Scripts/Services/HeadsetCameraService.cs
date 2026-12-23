@@ -11,12 +11,55 @@ public class HeadsetCameraService : MonoBehaviour
     public bool IsRunning => WCT != null && WCT.isPlaying;
     public int FrameWidth => WCT ? WCT.width : 0;
     public int FrameHeight => WCT ? WCT.height : 0;
+    public bool HasPermission => PassthroughCameraPermissions.HasCameraPermission == true;
+
+    const float PermissionCheckSeconds = 0.5f;
+    float _nextPermissionCheck;
 
     void Awake()
     {
         if (I != null && I != this) { Destroy(gameObject); return; }
         I = this;
         DontDestroyOnLoad(gameObject);
+    }
+
+#if UNITY_ANDROID
+    // Si un adulto activa el permiso en Configuracion, el visor no avisa: hay que volver a consultarlo.
+    // Al detectarlo, WebCamTextureManager arranca solo.
+    void Update()
+    {
+        if (!mgr || HasPermission || Time.unscaledTime < _nextPermissionCheck) return;
+        _nextPermissionCheck = Time.unscaledTime + PermissionCheckSeconds;
+
+        if (PassthroughCameraUtils.IsPassthroughEnabled())
+            PassthroughCameraPermissions.RefreshCameraPermission();
+    }
+#endif
+
+    /// <summary>
+    /// Muestra otra vez el dialogo del visor. Devuelve false si el visor ya no lo muestra
+    /// (se nego con "Guardar mi preferencia") y solo queda activarlo en Configuracion.
+    /// </summary>
+    public bool RequestPermission()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!mgr) return false;
+
+        using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+        using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+        {
+            foreach (var permission in PassthroughCameraPermissions.CameraPermissions)
+            {
+                if (UnityEngine.Android.Permission.HasUserAuthorizedPermission(permission)) continue;
+                if (!activity.Call<bool>("shouldShowRequestPermissionRationale", permission)) return false;
+            }
+        }
+
+        mgr.CameraPermissions.AskCameraPermissions();
+        return true;
+#else
+        return false;
+#endif
     }
 
     public bool StartHeadsetCamera()
