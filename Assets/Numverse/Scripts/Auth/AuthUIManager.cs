@@ -1,7 +1,9 @@
 ﻿using System.Collections;
+using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
-using UnityEngine.UI;                 // InputField + Text (Legacy)
+using UnityEngine.UI;                 // InputField (Legacy) + Button
 using UnityEngine.SceneManagement;    // (solo si necesitas algo puntual, no lo usamos para navegación)
 
 // =====================================================
@@ -23,8 +25,21 @@ public class AuthUIManager : MonoBehaviour
     [Header("Login UI")]
     public InputField inputEmail;
     public InputField inputPassword;
-    public Text txtStatus;
+    public TMP_Text txtStatus;
 
+    [Tooltip("Se desactivan mientras se espera la respuesta del servidor")]
+    public Button btnSignIn;
+    public Button btnSignUp;
+
+    // Mensajes en pantalla (los usa también SignUpUIManager)
+    public const string MsgNoInternet = "No hay conexión. Revisa el internet y prueba otra vez.";
+    public const string MsgShortPassword = "La contraseña debe tener al menos 6 caracteres.";
+    const string MsgServer = "El servidor no respondió. Espera un momento y prueba otra vez.";
+    const string MsgWrongLogin = "El correo o la contraseña no coinciden. Prueba otra vez.";
+    const string MsgTooManyAttempts = "Muchos intentos seguidos. Espera unos minutos.";
+    const string MsgCheckEmail = "Revisa que el correo esté bien escrito.";
+
+    private bool _busy;   // hay un ingreso en curso
 
     // ====== Modelos JSON mínimos ======
     [System.Serializable]
@@ -51,7 +66,8 @@ public class AuthUIManager : MonoBehaviour
             if (GameState.I != null)
                 GameState.I.userId = uid;
 
-            SetStatus("Sesión activa. UID: " + uid);
+            SetBusy(true);
+            SetStatus("Ingresando...");
             EnsureGradeAndContinue();
         }
     }
@@ -59,12 +75,16 @@ public class AuthUIManager : MonoBehaviour
     // ================== BOTONES ==================
     public void OnClickLogin()
     {
+        // Dos toques seguidos no deben enviar dos ingresos
+        if (_busy) return;
+
         var email = (inputEmail ? inputEmail.text.Trim() : "");
         var pass = (inputPassword ? inputPassword.text : "");
 
-        if (!IsValidEmail(email)) { SetStatus("Correo inválido."); return; }
-        if (pass.Length < 6) { SetStatus("Contraseña muy corta."); return; }
+        if (!IsValidEmail(email)) { SetStatus(MsgCheckEmail); return; }
+        if (pass.Length < 6) { SetStatus(MsgShortPassword); return; }
 
+        SetBusy(true);
         SetStatus("Ingresando...");
         StartCoroutine(PostAuth("/auth/login", email, pass));
     }
@@ -108,15 +128,10 @@ public class AuthUIManager : MonoBehaviour
 
         yield return req.SendWebRequest();
 
-        // Network/HTTP errors
+        // Sin conexión, tiempo agotado o respuesta 4xx/5xx
         if (req.result != UnityWebRequest.Result.Success)
         {
-            SetStatus("Error de red: " + req.error);
-            yield break;
-        }
-        if (req.responseCode >= 400)
-        {
-            SetStatus("Error del servidor: " + req.responseCode + " → " + req.downloadHandler.text);
+            Fail(MessageFor(req), $"[Login] {req.responseCode} {req.error}");
             yield break;
         }
 
@@ -126,7 +141,7 @@ public class AuthUIManager : MonoBehaviour
 
         if (resp == null || string.IsNullOrEmpty(resp.access_token))
         {
-            SetStatus("Respuesta inválida del servidor.");
+            Fail(MsgServer, "[Login] Respuesta inválida del servidor.");
             yield break;
         }
 
@@ -173,6 +188,39 @@ public class AuthUIManager : MonoBehaviour
 
 
     // ================== HELPERS ==================
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        if (btnSignIn) btnSignIn.interactable = !busy;
+        if (btnSignUp) btnSignUp.interactable = !busy;
+    }
+
+    // Muestra el mensaje y permite reintentar. El detalle técnico va solo al registro.
+    private void Fail(string message, string logMessage)
+    {
+        SetBusy(false);
+        SetStatus(message);
+        Debug.LogWarning(logMessage);
+    }
+
+    // Unity avisa el tiempo agotado también como ConnectionError
+    public static bool IsOffline(UnityWebRequest req) =>
+        req.result == UnityWebRequest.Result.ConnectionError && req.error != "Request timeout";
+
+    private static string MessageFor(UnityWebRequest req)
+    {
+        if (IsOffline(req)) return MsgNoInternet;
+        if (req.responseCode == 422) return MsgCheckEmail;
+
+        // El backend responde 401 con el motivo que da Firebase
+        var body = req.downloadHandler.text;
+        if (body.Contains("TOO_MANY_ATTEMPTS")) return MsgTooManyAttempts;
+        if (body.Contains("INVALID_LOGIN_CREDENTIALS") || body.Contains("INVALID_PASSWORD") ||
+            body.Contains("EMAIL_NOT_FOUND")) return MsgWrongLogin;
+
+        return MsgServer;
+    }
+
     private void SetStatus(string msg)
     {
         if (txtStatus) txtStatus.text = msg;
@@ -186,6 +234,8 @@ public class AuthUIManager : MonoBehaviour
     // ================== SESSION ==================
     private void SaveSession(TokenResp t)
     {
+        ClearSession();   // por si el niño anterior no cerró sesión
+
         PlayerPrefs.SetString("access_token", t.access_token);
         PlayerPrefs.SetString("refresh_token", t.refresh_token ?? "");
         PlayerPrefs.SetString("uid", t.uid ?? "");
@@ -216,16 +266,26 @@ public class AuthUIManager : MonoBehaviour
     public static bool HasSession() =>
         !string.IsNullOrEmpty(PlayerPrefs.GetString("access_token", ""));
 
+    // Borra todo lo del niño anterior: el visor se comparte
     public static void ClearSession()
     {
         PlayerPrefs.DeleteKey("access_token");
+        PlayerPrefs.DeleteKey("refresh_token");
+        PlayerPrefs.DeleteKey("access_expires_at");
         PlayerPrefs.DeleteKey("uid");
+        PlayerPrefs.DeleteKey("name");
+        ProfilePrefs.Clear();   // avatar y grado
+        PlayerPrefs.Save();
+
+        if (GameState.I != null)
+            GameState.I.ClearUserData();
     }
     // =============================================
 
-    // ================== MODO OFFLINE (con pantalla de carga 5s) ==================
+    // ================== MODO OFFLINE (con pantalla de carga 2s) ==================
     public void OnClickOfflineMode()
     {
+        StopAllCoroutines();   // cancela un ingreso en curso
         ClearSession();
         PlayerPrefs.SetInt("offline_mode", 1);
         PlayerPrefs.Save();
@@ -235,10 +295,10 @@ public class AuthUIManager : MonoBehaviour
         if (SceneFlow.I != null)
         {
             // 1) Muestra inmediatamente la escena de carga
-            _ = SceneFlow.I.SwapContent("SCN_LoadingOffline");
+            var loading = SceneFlow.I.SwapContent("SCN_LoadingOffline");
 
-            // 2) Espera 5s desde un objeto persistente (SceneFlow) y luego cambia a la escena offline
-            SceneFlow.I.StartCoroutine(LoadOfflineAfterDelay(5f));
+            // 2) Espera 2s desde un objeto persistente (SceneFlow) y luego cambia a la escena offline
+            SceneFlow.I.StartCoroutine(LoadOfflineAfterDelay(loading, 2f));
         }
         else
         {
@@ -246,8 +306,10 @@ public class AuthUIManager : MonoBehaviour
         }
     }
 
-    private IEnumerator LoadOfflineAfterDelay(float delaySeconds)
+    private IEnumerator LoadOfflineAfterDelay(Task loading, float delaySeconds)
     {
+        // La pantalla de carga debe estar lista antes de cambiar otra vez de escena
+        while (!loading.IsCompleted) yield return null;
         yield return new WaitForSecondsRealtime(delaySeconds);
 
         if (SceneFlow.I != null)

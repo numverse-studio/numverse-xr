@@ -67,4 +67,22 @@ public class GameState : MonoBehaviour
     public bool HasGrade => grade >= 1 && grade <= 3;
     public bool HasChoices => aiChoices != null && aiChoices.Length == 4;
 
+    // Borra lo del niño anterior al cerrar sesión: el visor se comparte
+    public void ClearUserData()
+    {
+        if (capturedTexture) Destroy(capturedTexture);
+        if (fullCapturedTexture) Destroy(fullCapturedTexture);
+        capturedTexture = null;
+        fullCapturedTexture = null;
+
+        aiSteps = null;
+        exerciseEquation = "";
+        aiChoices = null;
+        aiCorrectIndex = 0;
+
+        userId = "";
+        displayName = "";
+        grade = 0;
+    }
+
 }

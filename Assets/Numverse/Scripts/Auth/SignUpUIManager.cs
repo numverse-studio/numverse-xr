@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
@@ -6,7 +7,7 @@ using UnityEngine.UI;
 public class SignUpUIManager : MonoBehaviour
 {
     [Header("Backend")]
-    public int timeoutSeconds = 15;
+    public int timeoutSeconds = 40;
 
     private string baseUrl => ApiConfig.BaseUrl;
 
@@ -15,7 +16,17 @@ public class SignUpUIManager : MonoBehaviour
     public InputField inputEmail;
     public InputField inputPassword;
     public InputField inputConfirmPassword;
-    public Text txtStatus;
+    public TMP_Text txtStatus;
+
+    [Tooltip("Se desactivan mientras se crea la cuenta")]
+    public Button btnCreateAccount;
+    public Button btnBackToLogin;
+
+    const string MsgEmailInUse = "Ese correo ya tiene una cuenta. Toca “Ya tengo cuenta”.";
+    const string MsgMaybeCreated = "Puede que tu cuenta ya esté creada. Toca “Ya tengo cuenta” e ingresa.";
+    const string MsgCheckData = "Revisa que el nombre y el correo estén bien escritos.";
+
+    private bool _busy;   // hay una cuenta creándose
 
     [System.Serializable]
     private class RegisterReq
@@ -38,14 +49,17 @@ public class SignUpUIManager : MonoBehaviour
 
     public void OnClickCreateAccount()
     {
+        // Dos toques seguidos no deben crear la cuenta dos veces
+        if (_busy) return;
+
         string name = inputName ? inputName.text.Trim() : "";
         string email = inputEmail ? inputEmail.text.Trim() : "";
         string password = inputPassword ? inputPassword.text : "";
         string confirm = inputConfirmPassword ? inputConfirmPassword.text : "";
 
-        if (string.IsNullOrEmpty(name))
+        if (name.Length < 2)
         {
-            SetStatus("Ingresa tu nombre");
+            SetStatus("Ingresa tu nombre, con 2 letras o más.");
             return;
         }
 
@@ -57,7 +71,7 @@ public class SignUpUIManager : MonoBehaviour
 
         if (password.Length < 6)
         {
-            SetStatus("La contraseña debe tener al menos 6 caracteres.");
+            SetStatus(AuthUIManager.MsgShortPassword);
             return;
         }
 
@@ -67,6 +81,7 @@ public class SignUpUIManager : MonoBehaviour
             return;
         }
 
+        SetBusy(true);
         SetStatus("Creando cuenta...");
         StartCoroutine(Register(name, email, password));
     }
@@ -92,17 +107,11 @@ private IEnumerator Register(string name, string email, string password)
 
     yield return req.SendWebRequest();
 
+    // Sin conexión, tiempo agotado o respuesta 4xx/5xx.
+    // La respuesta no se escribe en el registro: puede repetir el nombre, el correo o la contraseña.
     if (req.result != UnityWebRequest.Result.Success)
     {
-        SetStatus("No se pudo conectar con el servidor.");
-        Debug.LogError(req.error);
-        yield break;
-    }
-
-    if (req.responseCode >= 400)
-    {
-        SetStatus("No se pudo crear la cuenta.");
-        Debug.LogWarning(req.downloadHandler.text);
+        Fail(MessageFor(req), $"[SignUp] {req.responseCode} {req.error}");
         yield break;
     }
 
@@ -112,21 +121,17 @@ private IEnumerator Register(string name, string email, string password)
     {
         resp = JsonUtility.FromJson<TokenResp>(req.downloadHandler.text);
     }
-    catch
-    {
-        SetStatus("Respuesta inválida del servidor.");
-        yield break;
-    }
+    catch { /* JSON inválido */ }
 
     if (resp == null || string.IsNullOrEmpty(resp.access_token))
     {
-        SetStatus("Cuenta creada, pero no se recibió sesión.");
+        Fail(MsgMaybeCreated, "[SignUp] Respuesta sin sesión.");
         yield break;
     }
 
     SaveSession(resp);
 
-    SetStatus("Cuenta creada correctamente 🎉");
+    SetStatus("¡Cuenta creada!");
 
     if (SceneFlow.I != null)
         _ = SceneFlow.I.SwapContent("SCN_ProfileSetup");
@@ -140,6 +145,8 @@ private IEnumerator Register(string name, string email, string password)
 
     private void SaveSession(TokenResp t)
     {
+        AuthUIManager.ClearSession();   // por si el niño anterior no cerró sesión
+
         PlayerPrefs.SetString("access_token", t.access_token);
         PlayerPrefs.SetString("refresh_token", t.refresh_token ?? "");
         PlayerPrefs.SetString("uid", t.uid ?? "");
@@ -155,6 +162,31 @@ private IEnumerator Register(string name, string email, string password)
 
         if (GameState.I != null)
             GameState.I.userId = t.uid ?? "";
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        if (btnCreateAccount) btnCreateAccount.interactable = !busy;
+        if (btnBackToLogin) btnBackToLogin.interactable = !busy;
+    }
+
+    // Muestra el mensaje y permite reintentar. El detalle técnico va solo al registro.
+    private void Fail(string message, string logMessage)
+    {
+        SetBusy(false);
+        SetStatus(message);
+        Debug.LogWarning(logMessage);
+    }
+
+    private static string MessageFor(UnityWebRequest req)
+    {
+        if (AuthUIManager.IsOffline(req)) return AuthUIManager.MsgNoInternet;
+        if (req.downloadHandler.text.Contains("EMAIL_ALREADY_IN_USE")) return MsgEmailInUse;
+        if (req.responseCode == 400 || req.responseCode == 422) return MsgCheckData;
+
+        // Tiempo agotado o error a mitad: el backend crea la cuenta en el primer paso
+        return MsgMaybeCreated;
     }
 
     private void SetStatus(string msg)

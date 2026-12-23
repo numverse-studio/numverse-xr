@@ -11,12 +11,10 @@ public class CaptureUIManager : MonoBehaviour
         {
             var name = PlayerPrefs.GetString("name", "Usuario");
             if (txtUID) txtUID.text = $"Bienvenido, {name}! 😊";
-            Debug.Log("Nombre actual: " + name);
         }
         else if (PlayerPrefs.HasKey("uid"))
         {
             if (txtUID) txtUID.text = "Bienvenido";
-            Debug.Log("UID actual: " + PlayerPrefs.GetString("uid"));
         }
         else
         {
