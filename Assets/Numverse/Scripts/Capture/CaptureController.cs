@@ -4,7 +4,6 @@ using TMPro;
 using UnityEngine.Networking;
 using System.Collections;
 using System.IO;
-using System.Text;
 
 public class CaptureController : MonoBehaviour
 {
@@ -386,78 +385,17 @@ public class CaptureController : MonoBehaviour
         if (t.IsFaulted) Debug.LogException(t.Exception);
     }
 
-    // Refresca el access_token si está vencido (o si force=true)
+    // Renueva la sesión si está vencida (o si force=true)
     // Si falla, deja en _refreshError el mensaje para el niño
     IEnumerator EnsureValidAccessToken(bool force = false)
     {
-        _refreshError = null;
+        var err = ApiError.None;
+        yield return AuthUIManager.EnsureValidSession(e => err = e, force);
 
-        // Si no está vencido y no forzamos, salir
-        if (!force && !AuthUIManager.IsAccessTokenExpired()) yield break;
-
-        var refresh = PlayerPrefs.GetString("refresh_token", "");
-        if (string.IsNullOrEmpty(refresh))
-        {
-            Debug.LogWarning("No hay refresh_token guardado.");
-            PlayerPrefs.DeleteKey("access_token");
-            _refreshError = MsgSession;
-            yield break;
-        }
-
-        string url = baseUrl.TrimEnd('/') + "/auth/refresh";
-        var payload = "{\"refresh_token\":\"" + refresh + "\"}";
-
-        using var req = new UnityWebRequest(url, "POST");
-        byte[] body = Encoding.UTF8.GetBytes(payload);
-        req.uploadHandler = new UploadHandlerRaw(body);
-        req.downloadHandler = new DownloadHandlerBuffer();
-        req.SetRequestHeader("Content-Type", "application/json");
-        req.timeout = Mathf.Max(10, timeoutSeconds);
-
-        yield return req.SendWebRequest();
-
-        if (req.result != UnityWebRequest.Result.Success || req.responseCode >= 400)
-        {
-            Debug.LogError($"Refresh error: {req.responseCode} {req.error} {req.downloadHandler.text}");
-
-            // Solo se borra la sesión si el servidor la rechazó. Si no hubo internet, se puede reintentar.
-            bool rejected = req.responseCode >= 400 && req.responseCode < 500;
-            if (rejected) PlayerPrefs.DeleteKey("access_token");
-            _refreshError = rejected ? MsgSession : MessageFor(req);
-            yield break;
-        }
-
-        // Reusar el mismo modelo del login
-        var json = req.downloadHandler.text;
-        var newTok = ParseJson<AIRespRefresh>(json);
-        if (newTok == null || string.IsNullOrEmpty(newTok.access_token))
-        {
-            Debug.LogError("Refresh parse error.");
-            _refreshError = MsgServer;
-            yield break;
-        }
-
-        // Guardar nuevos valores
-        PlayerPrefs.SetString("access_token", newTok.access_token);
-        PlayerPrefs.SetString("refresh_token", newTok.refresh_token ?? refresh);
-
-        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        long expAt = now + Mathf.Max(0, newTok.expires_in - 30);
-        PlayerPrefs.SetString("access_expires_at", expAt.ToString());
-        PlayerPrefs.Save();
-
-        Debug.Log("✅ Access token refrescado.");
-    }
-
-    // Modelo para /auth/refresh (mismo shape que login)
-    [System.Serializable]
-    class AIRespRefresh
-    {
-        public string access_token;
-        public string token_type;
-        public int expires_in;
-        public string refresh_token;
-        public string uid;
+        _refreshError =
+            err == ApiError.None ? null :
+            err == ApiError.NoInternet ? MsgNoInternet :
+            err == ApiError.SessionEnded ? MsgSession : MsgServer;
     }
 
 

@@ -34,6 +34,7 @@ public class AuthUIManager : MonoBehaviour
     // Mensajes en pantalla (los usa también SignUpUIManager)
     public const string MsgNoInternet = "No hay conexión. Revisa el internet y prueba otra vez.";
     public const string MsgShortPassword = "La contraseña debe tener al menos 6 caracteres.";
+    const string MsgSession = "Tu sesión terminó. Escribe tu correo y contraseña otra vez.";
     const string MsgServer = "El servidor no respondió. Espera un momento y prueba otra vez.";
     const string MsgWrongLogin = "El correo o la contraseña no coinciden. Prueba otra vez.";
     const string MsgTooManyAttempts = "Muchos intentos seguidos. Espera unos minutos.";
@@ -61,15 +62,18 @@ public class AuthUIManager : MonoBehaviour
     {
         // Si ya existe sesión, verificamos si tiene grado
         if (HasSession())
-        {
-            var uid = PlayerPrefs.GetString("uid", "");
-            if (GameState.I != null)
-                GameState.I.userId = uid;
+            ContinueSession();
+    }
 
-            SetBusy(true);
-            SetStatus("Ingresando...");
-            EnsureGradeAndContinue();
-        }
+    // Entra con la sesión guardada, sin pedir la contraseña
+    private void ContinueSession()
+    {
+        if (GameState.I != null)
+            GameState.I.userId = PlayerPrefs.GetString("uid", "");
+
+        SetBusy(true);
+        SetStatus("Ingresando...");
+        EnsureGradeAndContinue();
     }
 
     // ================== BOTONES ==================
@@ -80,6 +84,9 @@ public class AuthUIManager : MonoBehaviour
 
         var email = (inputEmail ? inputEmail.text.Trim() : "");
         var pass = (inputPassword ? inputPassword.text : "");
+
+        // Si falló la revisión del perfil, la sesión sigue guardada: se reintenta con los campos vacíos
+        if (email == "" && pass == "" && HasSession()) { ContinueSession(); return; }
 
         if (!IsValidEmail(email)) { SetStatus(MsgCheckEmail); return; }
         if (pass.Length < 6) { SetStatus(MsgShortPassword); return; }
@@ -162,7 +169,7 @@ public class AuthUIManager : MonoBehaviour
 
         StartCoroutine(ProfileClient.NeedsSetup((ns) =>
         {
-            if (ns != null && ns.needs_setup)
+            if (ns.needs_setup)
             {
                 // Falta avatar o grado → mandar a onboarding
                 _ = SceneFlow.I.SwapContent("SCN_ProfileSetup");
@@ -173,12 +180,8 @@ public class AuthUIManager : MonoBehaviour
                 _ = SceneFlow.I.SwapContent("SCN_Capture");
             }
         },
-        (err) =>
-        {
-            Debug.LogWarning("[Profile Guard] " + err);
-            // Fallback amigable si hay problema de red
-            _ = SceneFlow.I.SwapContent("SCN_Capture");
-        }));
+        // Sin confirmar el grado no se pasa a la captura: la IA lo usa para explicar
+        (err) => Fail(MessageFor(err), "[Profile Guard] " + err)));
     }
 
 
@@ -206,6 +209,10 @@ public class AuthUIManager : MonoBehaviour
     // Unity avisa el tiempo agotado también como ConnectionError
     public static bool IsOffline(UnityWebRequest req) =>
         req.result == UnityWebRequest.Result.ConnectionError && req.error != "Request timeout";
+
+    private static string MessageFor(ApiError err) =>
+        err == ApiError.NoInternet ? MsgNoInternet :
+        err == ApiError.SessionEnded ? MsgSession : MsgServer;
 
     private static string MessageFor(UnityWebRequest req)
     {
@@ -236,20 +243,79 @@ public class AuthUIManager : MonoBehaviour
     {
         ClearSession();   // por si el niño anterior no cerró sesión
 
-        PlayerPrefs.SetString("access_token", t.access_token);
-        PlayerPrefs.SetString("refresh_token", t.refresh_token ?? "");
         PlayerPrefs.SetString("uid", t.uid ?? "");
 
         if (!string.IsNullOrEmpty(t.name))
             PlayerPrefs.SetString("name", t.name);
 
+        SaveTokens(t);
+
+        if (GameState.I != null)
+            GameState.I.userId = t.uid ?? "";
+    }
+
+    private static void SaveTokens(TokenResp t)
+    {
+        PlayerPrefs.SetString("access_token", t.access_token);
+        if (!string.IsNullOrEmpty(t.refresh_token))
+            PlayerPrefs.SetString("refresh_token", t.refresh_token);
+
         long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         long expAt = now + Mathf.Max(0, t.expires_in - 30);
         PlayerPrefs.SetString("access_expires_at", expAt.ToString());
         PlayerPrefs.Save();
+    }
 
-        if (GameState.I != null)
-            GameState.I.userId = t.uid ?? "";
+    // Renueva la sesión si ya venció (dura 15 minutos) o si force = true.
+    // La usan el login, el perfil y la captura.
+    public static IEnumerator EnsureValidSession(System.Action<ApiError> onDone, bool force = false)
+    {
+        if (!force && !IsAccessTokenExpired()) { onDone(ApiError.None); yield break; }
+
+        var refresh = GetRefreshToken();
+        if (string.IsNullOrEmpty(refresh))
+        {
+            Debug.LogWarning("[Session] No hay refresh_token guardado.");
+            PlayerPrefs.DeleteKey("access_token");
+            onDone(ApiError.SessionEnded);
+            yield break;
+        }
+
+        using var req = new UnityWebRequest(ApiConfig.BaseUrl.TrimEnd('/') + "/auth/refresh", "POST");
+        var payload = "{\"refresh_token\":\"" + refresh + "\"}";
+        req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(payload));
+        req.downloadHandler = new DownloadHandlerBuffer();
+        req.SetRequestHeader("Content-Type", "application/json");
+        req.timeout = ProfileClient.TimeoutSeconds;
+
+        yield return req.SendWebRequest();
+
+        if (req.result != UnityWebRequest.Result.Success)
+        {
+            // La respuesta no se escribe en el registro: puede repetir el refresh_token
+            Debug.LogWarning($"[Session] No se pudo renovar: {req.responseCode} {req.error}");
+
+            // Solo se borra la sesión si el servidor la rechazó. Si no hubo internet, se puede reintentar.
+            bool rejected = req.responseCode >= 400 && req.responseCode < 500;
+            if (rejected) PlayerPrefs.DeleteKey("access_token");
+            onDone(rejected ? ApiError.SessionEnded : IsOffline(req) ? ApiError.NoInternet : ApiError.Server);
+            yield break;
+        }
+
+        TokenResp resp = null;
+        try { resp = JsonUtility.FromJson<TokenResp>(req.downloadHandler.text); }
+        catch { /* JSON inválido */ }
+
+        if (resp == null || string.IsNullOrEmpty(resp.access_token))
+        {
+            Debug.LogWarning("[Session] Respuesta inválida al renovar.");
+            onDone(ApiError.Server);
+            yield break;
+        }
+
+        SaveTokens(resp);
+        Debug.Log("[Session] Sesión renovada.");
+        onDone(ApiError.None);
     }
 
     public static string GetAccessToken() => PlayerPrefs.GetString("access_token", "");
