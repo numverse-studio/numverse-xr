@@ -23,6 +23,9 @@ public static class ProfileClient
 {
     public static string BaseUrl = ApiConfig.BaseUrl;
 
+    // Sin límite, los botones se quedarían desactivados si se corta la conexión
+    private const int TimeoutSeconds = 40;
+
     private static string Url(string path)
     {
         var b = string.IsNullOrEmpty(BaseUrl) ? "" : BaseUrl.TrimEnd('/');
@@ -42,6 +45,7 @@ public static class ProfileClient
         var url = Url("/profile/me/needs-setup");
         using var req = UnityWebRequest.Get(url);
         AddAuth(req);
+        req.timeout = TimeoutSeconds;
         yield return req.SendWebRequest();
 
         if (req.result != UnityWebRequest.Result.Success)
@@ -77,6 +81,7 @@ public static class ProfileClient
         req.downloadHandler = new DownloadHandlerBuffer();
         req.SetRequestHeader("Content-Type", "application/json");
         AddAuth(req);
+        req.timeout = TimeoutSeconds;
 
         yield return req.SendWebRequest();
 

@@ -26,9 +26,7 @@ public class LogoutButton : MonoBehaviour
         // (Opcional) aquí podrías llamar a tu backend /auth/logout
 
         // 1) limpiar sesión
-        PlayerPrefs.DeleteKey("access_token");
-        PlayerPrefs.DeleteKey("uid");
-        PlayerPrefs.Save();
+        AuthUIManager.ClearSession();
 
         // 2) volver a login SIN destruir SYS_Persistent
         if (SceneFlow.I != null)

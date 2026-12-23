@@ -17,9 +17,9 @@ public class OpenVirtualKeyboard : MonoBehaviour
         //     canvasRectTransform = mainCanvas.GetComponent<RectTransform>();
         // }
 
-        virtualKeyboard = GameObject.Find("Virtual Keyboard").gameObject;
+        virtualKeyboard = GameObject.Find("Virtual Keyboard");
         if (virtualKeyboard == null)
-            Debug.LogError("Pls drag the {Virtual Keyboard} prefabs in your scene");
+            enabled = false; // SCN_Login y SCN_Sign_Up usan el teclado del visor, no este
         else
         {
 #if (UNITY_EDITOR)
@@ -43,7 +43,7 @@ public class OpenVirtualKeyboard : MonoBehaviour
 
     public void OnOpenVirtualKeyboard()
     {
-        if(virtualKeyboard.activeSelf)
+        if(virtualKeyboard == null || virtualKeyboard.activeSelf)
             return;
         
 #if(UNITY_EDITOR)
@@ -57,7 +57,7 @@ public class OpenVirtualKeyboard : MonoBehaviour
 
     public void OnCloseVirtualKeyboard()
     {
-        if(!virtualKeyboard.activeSelf)
+        if(virtualKeyboard == null || !virtualKeyboard.activeSelf)
             return;
         
 #if(UNITY_EDITOR)
