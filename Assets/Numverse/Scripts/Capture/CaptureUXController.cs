@@ -22,6 +22,9 @@ public class CaptureUXController : MonoBehaviour
     public string copyWarning =
         "¡Ups! Asegúrate de colocar tu ejercicio justo delante tuyo 😊";
 
+    [Tooltip("Segundos que se ve un aviso temporal (error de cámara, internet, etc.)")]
+    public float noticeSeconds = 6f;
+
     [Header("Animación")]
     public float fadeTime = 0.2f;            // 200 ms
     public float popUpTime = 0.12f;          // tiempo subida del pop
@@ -31,6 +34,17 @@ public class CaptureUXController : MonoBehaviour
     public bool logDebug = true;
 
     bool _shown;
+    string _notice;
+    float _noticeUntil;
+
+    /// <summary>Muestra un aviso en la alerta durante noticeSeconds. Tiene prioridad sobre copyWarning.</summary>
+    public void ShowNotice(string text)
+    {
+        _notice = text;
+        _noticeUntil = Time.time + noticeSeconds;
+    }
+
+    public void HideNotice() => _noticeUntil = 0f;
 
     void Start()
     {
@@ -60,15 +74,17 @@ public class CaptureUXController : MonoBehaviour
         if (btnCapturar)
             btnCapturar.interactable = ok;
 
-        if (!ok && !_shown)
+        bool notice = Time.time < _noticeUntil;
+        bool show = notice || !ok;
+
+        if (show && messageTMP)
         {
-            if (messageTMP) messageTMP.text = copyWarning;
-            SetAlertVisible(true, false);
+            string text = notice ? _notice : copyWarning;
+            if (messageTMP.text != text) messageTMP.text = text;
         }
-        else if (ok && _shown)
-        {
-            SetAlertVisible(false, false);
-        }
+
+        if (show != _shown)
+            SetAlertVisible(show, false);
     }
 
     void SetAlertVisible(bool visible, bool instant)

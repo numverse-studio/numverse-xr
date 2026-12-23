@@ -87,6 +87,21 @@ namespace PassthroughCameraSamples
             s_askedOnce = false;
         }
 
+        /// <summary>
+        /// Added for Numverse (not part of the Meta sample): checks the real permission state again.
+        /// Horizon OS does not notify the app when the permissions are enabled later in the headset settings.
+        /// </summary>
+        public static bool RefreshCameraPermission()
+        {
+            if (HasCameraPermission != true && IsAllCameraPermissionsGranted())
+            {
+                HasCameraPermission = true;
+                PCD.DebugMessage(LogType.Log, "PCA: Camera permissions granted (detected on re-check).");
+            }
+
+            return HasCameraPermission == true;
+        }
+
         private static bool IsAllCameraPermissionsGranted() => CameraPermissions.All(Permission.HasUserAuthorizedPermission);
 #endif
     }
