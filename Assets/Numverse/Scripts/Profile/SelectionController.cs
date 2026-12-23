@@ -1,6 +1,6 @@
+Ôªøusing TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class SelectionController : MonoBehaviour
 {
@@ -19,11 +19,17 @@ public class SelectionController : MonoBehaviour
 
     [Header("UI")]
     [SerializeField] private Button btnContinue;
-    [SerializeField] private string nextSceneName = "SCN_Board"; // c·mbialo a lo que quieras
+    [SerializeField] private TMP_Text txtStatus;
+    [Tooltip("Lleva a la siguiente escena. Se llama solo despu√©s de guardar, no desde el OnClick")]
+    [SerializeField] private GoToSceneId goToNext;
+
+    const string MsgSaveFailed = "¬°Ups! No pude guardar. Toca ‚ÄúContinuar‚Äù otra vez.";
+    const string MsgSession = "Tu sesi√≥n termin√≥. Toca ‚ÄúContinuar‚Äù para volver a entrar.";
 
     // Estado actual
     private AvatarCard _selectedAvatar;
     private GradeButton _selectedGrade;
+    private bool _saving;   // hay un guardado en curso
 
     private void Awake()
     {
@@ -54,10 +60,12 @@ public class SelectionController : MonoBehaviour
         if (btnContinue != null) btnContinue.onClick.RemoveListener(OnContinue);
     }
 
-    // === SelecciÛn ===
+    // === Selecci√≥n ===
 
     public void SelectAvatar(AvatarCard card)
     {
+        if (_saving) return;
+
         // Des-selecciona ambos y elige uno
         if (avatarBoy != null) avatarBoy.SetSelected(false);
         if (avatarGirl != null) avatarGirl.SetSelected(false);
@@ -70,6 +78,8 @@ public class SelectionController : MonoBehaviour
 
     public void SelectGrade(GradeButton gb)
     {
+        if (_saving) return;
+
         // Des-selecciona todos y elige uno
         if (grade1 != null) grade1.SetSelected(false);
         if (grade2 != null) grade2.SetSelected(false);
@@ -96,7 +106,7 @@ public class SelectionController : MonoBehaviour
 
     private void UpdateContinueButton()
     {
-        bool ready = (_selectedAvatar != null) && (_selectedGrade != null);
+        bool ready = !_saving && (_selectedAvatar != null) && (_selectedGrade != null);
         if (btnContinue != null)
         {
             btnContinue.interactable = ready;
@@ -142,17 +152,17 @@ public class SelectionController : MonoBehaviour
 
     private void OnContinue()
     {
-        if (_selectedAvatar == null || _selectedGrade == null) return;
+        if (_saving || _selectedAvatar == null || _selectedGrade == null) return;
 
         var uid = PlayerPrefs.GetString("uid", "");
-        if (string.IsNullOrEmpty(uid))
+        if (!AuthUIManager.HasSession() || string.IsNullOrEmpty(uid))
         {
-            Debug.LogWarning("[SelectionController] UID vacÌo. øHiciste login?");
+            // La sesi√≥n no se pudo renovar: hay que volver a ingresar
+            SetSaving(true);
+            AuthUIManager.ClearSession();
+            _ = SceneFlow.I.SwapContent("SCN_Login");
             return;
         }
-
-        // Asegura baseUrl del backend si lo tienes en otro script
-        // ProfileClient.BaseUrl = ...; // opcional: setear aquÌ si no lo haces en Awake
 
         var dto = new ProfileDTO
         {
@@ -161,29 +171,36 @@ public class SelectionController : MonoBehaviour
             grade = _selectedGrade.grade        // 1|2|3
         };
 
-        // Deshabilita botÛn mientras guarda (opcional)
-        if (btnContinue) btnContinue.interactable = false;
+        SetSaving(true);
+        SetStatus("Guardando...");
 
         StartCoroutine(ProfileClient.PutProfile(dto,
             onOk: (res) =>
             {
-                // guarda cache local para arranque r·pido
-                PlayerPrefs.SetString(SelectionController.KEY_SELECTED_AVATAR, res.avatar);
-                PlayerPrefs.SetInt(SelectionController.KEY_SELECTED_GRADE, res.grade);
-                PlayerPrefs.Save();
+                // guarda cache local para arranque r√°pido
+                ProfilePrefs.Save(res.avatar, res.grade);
 
-                // Navega (GoToSceneId si existe, si no LoadScene)
-                GoToSceneId goTo = btnContinue.GetComponent<GoToSceneId>();
-                if (goTo != null) goTo.Go();
-                else SceneManager.LoadScene(nextSceneName);
+                // Reci√©n con el grado guardado se cambia de escena
+                goToNext.Go();
             },
             onErr: (err) =>
             {
-                Debug.LogError("[Profile] PUT error: " + err);
-                if (btnContinue) btnContinue.interactable = true; // reintentar
+                SetSaving(false); // reintentar
+                SetStatus(
+                    err == ApiError.NoInternet ? AuthUIManager.MsgNoInternet :
+                    err == ApiError.SessionEnded ? MsgSession : MsgSaveFailed);
             }
         ));
     }
 
+    private void SetSaving(bool saving)
+    {
+        _saving = saving;
+        UpdateContinueButton();
+    }
 
+    private void SetStatus(string msg)
+    {
+        if (txtStatus) txtStatus.text = msg;
+    }
 }
