@@ -9,7 +9,7 @@ public class UIIntroSequence : MonoBehaviour
     public float duration = 0.35f;
 
     [Tooltip("Desplazamiento inicial hacia abajo, en píxeles del RectTransform")]
-    public float startOffsetY = -60f;
+    public float startOffsetY = -0.06f;
 
     CanvasGroup _group;
     RectTransform _rt;

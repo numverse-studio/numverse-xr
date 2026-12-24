@@ -23,8 +23,8 @@ public class LoadingTextAnimator : MonoBehaviour
 
     [Header("Onda de las letras")]
     public bool waveLetters = true;
-    [Tooltip("Cuánto suben/bajan las letras (unidades de la malla del texto).")]
-    public float waveAmplitude = 8f;
+    [Tooltip("Cuánto suben/bajan las letras (en metros).")]
+    public float waveAmplitude = 0.006f;
     public float waveSpeed = 4f;
     [Tooltip("Desfase de la onda entre letra y letra.")]
     public float wavePhasePerChar = 0.4f;
