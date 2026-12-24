@@ -9,7 +9,7 @@ public class QuestionTextAnimator : MonoBehaviour
 
     [Header("Flotación")]
     [Tooltip("Cuánto se mueve hacia arriba/abajo el texto.")]
-    public float floatAmplitude = 10f;
+    public float floatAmplitude = 0.01f;
     [Tooltip("Velocidad de la flotación.")]
     public float floatSpeed = 1f;
 
