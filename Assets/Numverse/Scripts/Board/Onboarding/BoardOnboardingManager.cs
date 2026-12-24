@@ -154,6 +154,10 @@ public class BoardOnboardingManager : MonoBehaviour
     private bool _closingPopupForExplanation;
     private bool _stepsStartedThisSession;
 
+    /// <summary>Avisa cada cambio de estado (lo usa el profesor 3D para animarse).</summary>
+    public event System.Action<BoardOnboardingState> StateChanged;
+    public BoardOnboardingState CurrentState => currentState;
+
     void Awake()
     {
         if (boardStepsUI == null && panelStepsRoot != null)
@@ -570,6 +574,7 @@ public class BoardOnboardingManager : MonoBehaviour
     {
         currentState = newState;
         Debug.Log("[BoardOnboarding] Estado: " + currentState);
+        StateChanged?.Invoke(currentState);
     }
 
     void SetMission(string text)

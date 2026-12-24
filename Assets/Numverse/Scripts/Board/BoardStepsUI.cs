@@ -36,6 +36,9 @@ public class BoardStepsUI : MonoBehaviour
     private Coroutine _typingCo;
     private bool _initialized;
 
+    /// <summary>Verdadero mientras el texto del paso se escribe letra por letra.</summary>
+    public bool IsTyping { get; private set; }
+
     void Awake()
     {
         if (btnPrev != null)
@@ -217,6 +220,7 @@ public class BoardStepsUI : MonoBehaviour
         txtStepBody.ForceMeshUpdate();
 
         float delay = 1f / charsPerSecond;
+        IsTyping = true;
 
         for (int i = 0; i < fullText.Length; i++)
         {
@@ -229,11 +233,13 @@ public class BoardStepsUI : MonoBehaviour
         txtStepBody.text = fullText;
         txtStepBody.ForceMeshUpdate();
 
+        IsTyping = false;
         _typingCo = null;
     }
 
     void StopTyping()
     {
+        IsTyping = false;
         if (_typingCo != null)
         {
             StopCoroutine(_typingCo);
